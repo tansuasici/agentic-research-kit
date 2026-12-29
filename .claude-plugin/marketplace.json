@@ -7,14 +7,14 @@
   },
   "metadata": {
     "description": "Source-grounded academic writing with an AI agent, in LaTeX and BibTeX. Every claim cites a real source, or prints [?].",
-    "version": "0.1.8"
+    "version": "0.1.9"
   },
   "plugins": [
     {
       "name": "agentic-research-kit",
       "source": "./",
       "description": "Question → Evidence → Draft → Verify → Cite discipline for scholarly writing. Tiered session boot, deterministic hooks (citation-gate, block-fabrication, protect-sources, stop-gate, prompt-router), user-invocable skills (claim-check, citation-audit, peer-review, outline, journal-fit, response-to-reviewers), review agents (peer-reviewer, integrity-reviewer, fact-checker, outline-planner), a CLAUDE.md ruleset, reviewer-feedback memory, and field overlays.",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "author": {
         "name": "tansuasici",
         "url": "https://github.com/tansuasici"

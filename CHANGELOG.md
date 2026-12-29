@@ -5,6 +5,19 @@ All notable changes to Agentic Research Kit will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.9](https://github.com/tansuasici/agentic-research-kit/compare/v0.1.8...v0.1.9) (2026-12-30)
+
+
+### Features
+
+* **install:** write the installed version to `.agents/kits/research-kit/VERSION` on `--skills-only` ([#28](https://github.com/tansuasici/agentic-research-kit/issues/28)) ([3e77584](https://github.com/tansuasici/agentic-research-kit/commit/3e77584f0aa6b46f6941252cd4ffa2928565b56a))
+
+
+### Bug Fixes
+
+* **plugin:** move installs from the old plugin name to the new one ([#25](https://github.com/tansuasici/agentic-research-kit/issues/25)) ([d077c5d](https://github.com/tansuasici/agentic-research-kit/commit/d077c5d2d192acfdbf5452ae29ce52fdddc6ceec))
+* **unicode-scan:** warn on hidden text-direction characters ([#27](https://github.com/tansuasici/agentic-research-kit/issues/27)) ([4c1b4c4](https://github.com/tansuasici/agentic-research-kit/commit/4c1b4c43948baa130287856f50cf39b8e42fc006))
+
 ## [0.1.8](https://github.com/tansuasici/agentic-research-kit/compare/v0.1.7...v0.1.8) (2026-12-29)
 
 The first version under the new name. The npm package is now `@tansuasici/agentic-research-kit`; the short command `crk` and the plugin name `research-kit` stay the same.
