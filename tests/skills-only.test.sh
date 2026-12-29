@@ -90,6 +90,51 @@ refute "manifest keeps the old version" grep -q "^# research-kit 0.0.1" "$P/$KIT
 uncrk "$P" >/dev/null 2>&1
 [ "$(cd "$P" && find . -type f | sort | tr '\n' ' ')" = "./.agents/skills/abstract/SKILL.md ./MANUSCRIPT_MAP.md " ] && ok || bad "uninstall left or removed the wrong files: $(cd "$P" && find . -type f)"
 
+echo "installed version"
+NUM=$(sed 's/[[:space:]]*#.*//' "$KIT_ROOT/VERSION"); VER="$KIT/VERSION"
+sum() { (sha256sum "$1" 2>/dev/null || shasum -a 256 "$1") | cut -c1-64; }
+is() { [ "$(od -c < "$P/$VER")" = "$(echo "$1" | od -c)" ]; }
+listed() { grep -qxF "$(sum "$P/$VER")  $VER" "$P/$KIT/manifest"; }
+# A second copy of the kit: version 0.0.9, with one skill that reads differently.
+OLD="$TMP/oldkit"; mkdir "$OLD"
+(cd "$KIT_ROOT" && tar cf - install.sh uninstall.sh scripts agent_docs vault tasks VAULT.md CLAUDE.md MANUSCRIPT_MAP.md VERSION .claude/skills .claude/agents) | (cd "$OLD" && tar xf -)
+echo "0.0.9 # x-release-please-version" > "$OLD/VERSION"
+echo "An older line." >> "$OLD/.claude/skills/outline/SKILL.md"
+oldcrk() { bash "$OLD/install.sh" "$1" --skills-only "${@:2}" >/dev/null 2>&1; }
+older() { grep -q "An older line" "$P/.agents/skills/outline/SKILL.md"; }
+
+P=$(new version); oldcrk "$P"
+check "version: a fresh install doesn't write the number only" is 0.0.9
+check "version: the manifest doesn't list it" listed
+crk "$P" >/dev/null 2>&1
+check "version: a plain rerun updated the skills" older
+check "version: a plain rerun changed the number of the older skills" is 0.0.9
+snap "$P" > "$TMP/a"; crk "$P" --upgrade --dry-run >"$TMP/out" 2>&1; snap "$P" > "$TMP/b"
+check "version: a dry run changes something" cmp "$TMP/a" "$TMP/b"
+check "version: a dry run doesn't mention it" grep -q "would write  $VER" "$TMP/out"
+crk "$P" --upgrade >/dev/null 2>&1
+check "version: --upgrade doesn't write the new number" is "$NUM"
+check "version: the manifest is stale after --upgrade" listed
+uncrk "$P" --dry-run >/dev/null 2>&1; check "version: an uninstall dry run removes it" is "$NUM"
+uncrk "$P" >/dev/null 2>&1
+[ -z "$(ls -A "$P")" ] && ok || bad "version: uninstall leaves $(cd "$P" && find . -type f)"
+
+# 0.1.8 and older wrote no VERSION; their manifest has the number.
+unversioned() { rm "$P/$VER"; grep -v "  $VER\$" "$P/$KIT/manifest" > "$TMP/m"; cp "$TMP/m" "$P/$KIT/manifest"; }
+P=$(new noversion); oldcrk "$P"; unversioned; crk "$P" >/dev/null 2>&1
+check "version: a plain rerun doesn't add the older skills' number" is 0.0.9
+unversioned; sed 1d "$P/$KIT/manifest" > "$TMP/m"; cp "$TMP/m" "$P/$KIT/manifest"; crk "$P" >/dev/null 2>&1
+refute "version: guesses the number of older skills" test -e "$P/$VER"
+crk "$P" --upgrade >/dev/null 2>&1; check "version: --upgrade doesn't add a missing one" is "$NUM"
+echo "mine" > "$P/$VER"; crk "$P" --upgrade >"$TMP/out" 2>&1
+check "version: overwrites an edited one" is mine
+check "version: a kept edit isn't reported" grep -q "kept     $VER" "$TMP/out"
+P=$(new verlink); crk "$P" >/dev/null 2>&1; echo outside > "$TMP/verout"; ln -sf "$TMP/verout" "$P/$VER"
+crk "$P" --upgrade >/dev/null 2>&1; check "version: writes through a symlink" grep -qx outside "$TMP/verout"
+P=$(new fullkit); bash "$KIT_ROOT/install.sh" "$P" >/dev/null 2>&1
+check "version: the full install didn't run" test -f "$P/CLAUDE.md"
+refute "version: the full install writes .agents" test -e "$P/.agents"
+
 echo "unsafe targets"
 P=$(new traversal); crk "$P" >/dev/null 2>&1; echo keep > "$TMP/outside"
 h=$( (sha256sum "$TMP/outside" 2>/dev/null || shasum -a 256 "$TMP/outside") | cut -c1-64)
@@ -140,6 +185,11 @@ if command -v node >/dev/null 2>&1; then
   check "crk init --skills-only doesn't install" test -f "$P/.agents/skills/outline/SKILL.md"
   (cd "$P" && node "$KIT_ROOT/bin/agentic-research-kit.js" uninstall --skills-only --force) >/dev/null 2>&1
   [ -z "$(ls -A "$P")" ] && ok || bad "crk uninstall --skills-only leaves files"
+  # The package npm would publish
+  P=$(new fromnpm); mkdir "$TMP/npm"
+  (cd "$TMP/npm" && npm pack --silent --ignore-scripts "$KIT_ROOT" >/dev/null && tar xzf ./*.tgz) >/dev/null 2>&1
+  (cd "$P" && node "$TMP/npm/package/bin/agentic-research-kit.js" init --skills-only) >/dev/null 2>&1
+  check "npm package: no version written" is "$NUM"
 fi
 
 echo "convert.sh"
