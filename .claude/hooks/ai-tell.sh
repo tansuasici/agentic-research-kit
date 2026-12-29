@@ -342,7 +342,7 @@ PY
 
 [ -z "$RESULT" ] && exit 0
 
-SCORE=$(printf '%s\n' "$RESULT" | head -1)
+SCORE="${RESULT%%$'\n'*}"  # not head -1: under pipefail its early exit can kill the hook
 case "$SCORE" in ''|*[!0-9]*) exit 0 ;; esac
 FINDINGS=$(printf '%s\n' "$RESULT" | tail -n +2)
 
