@@ -40,6 +40,12 @@ if [ "${1:-}" = "--print" ]; then cat "$TMP/released"; exit 0; fi
 echo "checksums of the releases that kept no record"
 check ".kit-released.sha256 doesn't match the tags" cmp "$TMP/released" "$KIT/.kit-released.sha256"
 
+echo "plugin installs from the old marketplace entry"
+check "marketplace.json doesn't move claude-research-kit to a plugin it lists" python3 -c '
+import json, sys
+m = json.load(open(sys.argv[1]))
+assert m["renames"]["claude-research-kit"] in [p["name"] for p in m["plugins"]]' "$KIT/.claude-plugin/marketplace.json"
+
 echo "upgrade"
 old_project up
 check "the old release didn't install" test -f "$P/.cursor/rules/claude-research-kit.md"
