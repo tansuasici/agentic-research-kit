@@ -16,7 +16,7 @@ The kit makes deterministic-enforcement promises — *"a `\cite` with no `.bib` 
 
 Exit codes: `0` all pass, `1` one or more fail, `2` runner error. Each scenario runs in a **fresh temp directory** — no shared state.
 
-## What's covered (60 scenarios)
+## What's covered (62 scenarios)
 
 | # | Scenario | What it asserts |
 |---|---|---|
@@ -80,6 +80,8 @@ Exit codes: `0` all pass, `1` one or more fail, `2` runner error. Each scenario 
 | s58 | `citation-gate-lstlisting-other-ref-still-dangles` | listing label resolves, an unrelated missing `\ref` still fails |
 | s59 | `session-start-plugin-mode-yields-to-project-rules` | as a plugin, says the project's own rules and task tracking win |
 | s60 | `unicode-scan-warns-on-zero-width-space` | the warning reaches Claude as `additionalContext` |
+| s61 | `unicode-scan-warns-on-text-direction-control` | U+202E and U+2066 → warning |
+| s62 | `unicode-scan-quiet-on-right-to-left-letters` | Arabic, Hebrew and Turkish letters → silent *(regression: no false positive)* |
 
 Every hook scenario also checks where the text goes. Claude sees a hook's stderr at exit 2 and `hookSpecificOutput.additionalContext` at exit 0, so a block with nothing on stderr, or any other text on stdout, fails the scenario.
 

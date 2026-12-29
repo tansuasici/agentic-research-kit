@@ -9,6 +9,8 @@
 #   - Variation Selectors Supplement (U+E0100–E01EF) — Glassworm payload encoding
 #   - Zero Width characters (U+200B–200D, U+2060, U+FEFF mid-file)
 #   - Tags block (U+E0000–E007F) — hidden text encoding
+#   - Text-direction controls (U+202A–202E, U+2066–2069) — text reads differently
+#     from what runs ("Trojan Source"); right-to-left letters alone are fine
 #
 # Warns only: the edit has already happened by the time this runs.
 #
@@ -93,6 +95,11 @@ if command -v perl &>/dev/null; then
     FINDINGS="${FINDINGS}\n  - Tags block (U+E0000-E007F) detected — hidden text encoding"
   fi
 
+  # Text-direction controls (U+202A–202E, U+2066–2069)
+  if ! perl -CSD -ne 'exit 1 if /[\x{202A}-\x{202E}\x{2066}-\x{2069}]/' "$FILE_PATH" 2>/dev/null; then
+    FINDINGS="${FINDINGS}\n  - Text-direction controls (U+202A-202E, U+2066-2069) detected — text may read differently from what runs"
+  fi
+
 elif command -v python3 &>/dev/null; then
   # Fallback: use python3 for detection
   PYTHON_RESULT=$(python3 -c "
@@ -112,6 +119,7 @@ try:
             (r'\u200D', 'Zero Width Joiner (U+200D)'),
             (r'\u2060', 'Word Joiner (U+2060)'),
             (r'[\uFE00-\uFE0F]', 'Variation Selectors (U+FE00-FE0F) — GLASSWORM ATTACK VECTOR'),
+            (r'[\u202A-\u202E\u2066-\u2069]', 'Text-direction controls (U+202A-202E, U+2066-2069) — text may read differently from what runs'),
             (r'[\U000E0000-\U000E007F]', 'Tags block (U+E0000-E007F) — hidden text encoding'),
             (r'[\U000E0100-\U000E01EF]', 'Variation Selectors Supplement (U+E0100-E01EF) — GLASSWORM ATTACK VECTOR'),
         ]
