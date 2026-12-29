@@ -70,6 +70,17 @@ git push --force origin feat/x
 EOF
 want 0 branch-protect.sh "a long push to a feature branch" "$(bash_json "git push origin feat/x\\n$WORDS")"
 
+want 0 branch-protect.sh "lease, then a normal push" "$(bash_json "git push --force-with-lease origin feat/x\\ngit push origin feat/y")"
+want 2 branch-protect.sh "lease, then a force push" "$(bash_json "git push --force-with-lease origin feat/x\\ngit push -f origin feat/y")"
+# A hook that times out checks nothing. These took over 45 seconds.
+MANY=$(awk 'BEGIN { for (i = 0; i < 7000; i++) printf "echo filler line %d\\n", i }')
+PUSHY=$(awk 'BEGIN { for (i = 0; i < 7000; i++) printf "git push origin feat/%d\\n", i }')
+SECONDS=0
+want 2 branch-protect.sh "7,000 lines, then a push to main" "$(bash_json "${MANY}git push origin main")"
+want 2 branch-protect.sh "7,000 pushes, then one to main" "$(bash_json "${PUSHY}git push origin main")"
+want 2 block-dangerous-commands.sh "7,000 lines, then rm -rf /" "$(bash_json "${MANY}rm -rf /")"
+[ "$SECONDS" -le 10 ] && ok || bad "three commands with 7,000 lines took ${SECONDS}s"
+
 echo "block-fabrication"
 while IFS= read -r c; do
   entry="@article{a, $c}"  # in a variable: bash 3.2 expands braces inside "$(f "…")"

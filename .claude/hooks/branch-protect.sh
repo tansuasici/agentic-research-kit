@@ -59,15 +59,15 @@ block_protected() {
   exit 2
 }
 
-# $1 = one segment, cut so it starts at `git … push`.
-check_push() {
-  local PUSH="$1"
+# $1 = the pushes, one per line, each starting at `git … push`. Every check runs
+# once over all lines, so the time doesn't grow with a process per push.
+check_pushes() {
+  local PUSH="$1" NO_LEASE
 
   # Force push: always block, regardless of branch. Allow --force-with-lease
   # (only overwrites if the remote matches expectations).
-  if grep -qE -- "--force-with-lease" <<< "$PUSH"; then
-    :
-  elif grep -qE -- "\s--force\b|\s-f\b" <<< "$PUSH"; then
+  NO_LEASE=$(grep -vE -- "--force-with-lease" <<< "$PUSH") || NO_LEASE=""
+  if grep -qE -- "\s--force\b|\s-f\b" <<< "$NO_LEASE"; then
     bump_branch_block
     {
       echo "BLOCKED: Force push detected"
@@ -108,8 +108,6 @@ check_push() {
   return 0
 }
 
-while IFS= read -r PUSH; do
-  [ -z "$PUSH" ] || check_push "$PUSH"
-done <<< "$PUSHES"
+[ -z "$PUSHES" ] || check_pushes "$PUSHES"
 
 exit 0
