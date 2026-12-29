@@ -65,6 +65,7 @@ for pair in MARKETING_MAP.md:.claude/hooks/claim-scan.sh DESIGN_MAP.md:.claude/h
 done
 
 say() { printf '%s\n' "$1"; }
+COPIED=$(mktemp); trap 'rm -f "${COPIED:?}"' EXIT
 do_cp() {  # do_cp SRC_REL  (file or dir);  honors --upgrade overlay protection + --dry-run
   local rel="$1" overlay="${2:-0}"
   local from="$SRC/$rel" to="$TARGET/$rel"
@@ -82,6 +83,7 @@ do_cp() {  # do_cp SRC_REL  (file or dir);  honors --upgrade overlay protection 
   else
     cp "$from" "$to"
   fi
+  (cd "$SRC" && find "$rel" -type f) >> "$COPIED"
   say "  copied  $rel"
 }
 
@@ -118,6 +120,16 @@ do_cp "agent_docs/field" 1
 do_cp "tasks" 1
 do_cp "vault" 1
 do_cp "artifacts" 1
+
+# Record what was written, so uninstall.sh can tell the kit's files from yours.
+RECORD="$TARGET/.claude/research-kit.sha256"
+if [ -s "$COPIED" ]; then
+  source "$SRC/scripts/lib/sums.sh"
+  NEW=$(sums "$TARGET" < "$COPIED")
+  OLD=$(cat "$RECORD" 2>/dev/null || true)
+  mkdir -p "$TARGET/.claude"
+  printf '%s\n%s\n' "$NEW" "$OLD" | awk 'NF && !seen[substr($0, 67)]++' | LC_ALL=C sort -k2 > "$RECORD"
+fi
 
 # Hooks must stay executable
 if [ "$DRYRUN" = "0" ] && [ -d "$TARGET/.claude/hooks" ]; then

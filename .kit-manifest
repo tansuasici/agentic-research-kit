@@ -94,6 +94,7 @@ package.json
 scripts/check-plugin-layer.sh
 scripts/convert.sh
 scripts/doctor.sh
+scripts/lib/sums.sh
 scripts/note.sh
 scripts/review-resurface.sh
 scripts/run-bench.sh

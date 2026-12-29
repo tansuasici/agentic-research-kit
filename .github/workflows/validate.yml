@@ -72,5 +72,7 @@ jobs:
         run: ./scripts/test-install.sh
       - name: Refuse a folder holding another Claude kit
         run: bash tests/install-other-kit.test.sh
+      - name: Uninstall keeps files that are not the kit's
+        run: bash tests/uninstall-ownership.test.sh
       - name: Skills-only install
         run: bash tests/skills-only.test.sh

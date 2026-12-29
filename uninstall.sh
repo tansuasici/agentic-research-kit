@@ -2,6 +2,9 @@
 #
 # uninstall.sh — remove ClaudeResearchKit from a manuscript project
 #
+# Removes a file only while it is still what the kit installed. Your own files,
+# and kit files you edited, are kept and listed.
+#
 #   bash uninstall.sh [TARGET_DIR] [flags]
 #
 # Flags:
@@ -21,7 +24,7 @@ while [ $# -gt 0 ]; do
     --keep-project) KEEP_PROJECT=1; shift ;;
     --force) FORCE=1; shift ;;
     --skills-only) SKILLS_ONLY=1; shift ;;
-    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "Unknown flag: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
   esac
@@ -39,8 +42,8 @@ if [ -f "$TARGET/.agents/kits/research-kit/manifest" ] && [ ! -e "$TARGET/.claud
   exit 2
 fi
 
-# This removes whole folders, and another Claude kit uses the same ones for its
-# hooks, agents and skills. Removing them here would switch that kit's checks off.
+# Another Claude kit uses the same paths for its hooks, agents and skills.
+# Removing them here could switch that kit's checks off.
 # Each kit is two files only it ships, as in install.sh.
 for pair in MARKETING_MAP.md:.claude/hooks/claim-scan.sh DESIGN_MAP.md:.claude/hooks/motion-gate.sh .claude/hooks/secret-scan.sh:.claude/hooks/commit-gate.sh; do
   mark="${pair%%:*}"; hook="${pair#*:}"
@@ -48,7 +51,6 @@ for pair in MARKETING_MAP.md:.claude/hooks/claim-scan.sh DESIGN_MAP.md:.claude/h
   echo "uninstall: this folder also has another Claude kit ($mark and $hook). Nothing was removed." >&2
   echo "Both kits use CLAUDE.md and the same hook folders, so this would delete that kit's rules and hooks too." >&2
   echo "To remove this kit and keep the other: move $mark out of the folder, rerun this with --keep-project --keep-reviews, put $mark back (make its folder again if this removed it), then rerun the other kit's install.sh with --force (the Code kit's with --upgrade) to restore its files." >&2
-  echo "That removes .claude/hooks, .claude/agents, .claude/skills, scripts and bench whole, so copy out anything of your own in them first." >&2
   exit 2
 done
 
@@ -59,7 +61,7 @@ KIT_MANAGED=(
   "agent_docs/finding-sources.md"
   "agent_docs/academic-style.md" "agent_docs/turkish-style.md" "agent_docs/statistics.md"
   "agent_docs/reproducibility.md" "agent_docs/peer-review.md"
-  "scripts" "bench" ".hook-state" "reports"
+  "scripts" "bench"
 )
 OVERLAY=( "CLAUDE.project.md" "MANUSCRIPT_MAP.md" "STYLE.md" "agent_docs/field" )
 REVIEWS=( "tasks" )
@@ -72,10 +74,43 @@ echo ""
 echo "ClaudeResearchKit uninstall → $TARGET"
 [ "$DRYRUN" = "1" ] && echo "  (dry run)"
 echo ""
-for rel in "${to_remove[@]}"; do
-  p="$TARGET/$rel"
-  [ -e "$p" ] || continue
-  echo "  remove  $rel"
+SRC="$(cd "$(dirname "$0")" && pwd)"
+source "$SRC/scripts/lib/sums.sh"
+RECORD="$TARGET/.claude/research-kit.sha256"
+WORK=$(mktemp -d); trap 'rm -rf "${WORK:?}"' EXIT
+
+through_symlink() {
+  local p="$1"
+  while :; do
+    [ -L "$TARGET/$p" ] && return 0
+    case "$p" in */*) p="${p%/*}" ;; *) return 1 ;; esac
+  done
+}
+
+# Candidates: what install.sh recorded, plus this version's own files for an
+# install from before there was a record. Only under the paths listed above.
+: > "$WORK/record"
+[ -f "$RECORD" ] && cat "$RECORD" > "$WORK/record"
+{ cut -c67- "$WORK/record"; (cd "$SRC" && find "${to_remove[@]}" -type f 2>/dev/null || true); } | sort -u > "$WORK/all"
+printf '%s\n' "${to_remove[@]}" > "$WORK/roots"
+awk 'NR == FNR { root[$0]; next }
+  /(^|\/)\.\.(\/|$)/ { next }
+  { for (r in root) if ($0 == r || index($0, r "/") == 1) { print; next } }' "$WORK/roots" "$WORK/all" > "$WORK/paths"
+sums "$TARGET" < "$WORK/paths" > "$WORK/current"
+{ cat "$WORK/record"; sums "$SRC" < "$WORK/paths"; } > "$WORK/kit"
+awk 'NR == FNR { kit[$0]; next } { print (($0 in kit) ? "remove" : "keep") "\t" substr($0, 67) }' "$WORK/kit" "$WORK/current" > "$WORK/plan"
+
+: > "$WORK/remove"; kept=0
+while IFS=$'\t' read -r what rel; do
+  if [ "$what" = "remove" ] && ! through_symlink "$rel"; then
+    echo "  remove  $rel"; printf '%s\n' "$rel" >> "$WORK/remove"
+  else
+    echo "  keep    $rel (yours, or changed since the kit installed it)"; kept=$((kept + 1))
+  fi
+done < "$WORK/plan"
+# Written by the hooks while they ran.
+for rel in .hook-state reports/session-audit.log; do
+  if [ -e "$TARGET/$rel" ] && ! through_symlink "$rel"; then echo "  remove  $rel"; fi
 done
 
 if [ "$DRYRUN" = "1" ]; then echo ""; echo "Dry run — nothing removed."; exit 0; fi
@@ -83,6 +118,20 @@ if [ "$FORCE" = "0" ]; then
   printf "\nProceed? [y/N] "; read -r ans
   case "$ans" in y|Y|yes) ;; *) echo "Aborted."; exit 0 ;; esac
 fi
-for rel in "${to_remove[@]}"; do rm -rf "${TARGET:?}/$rel"; done
+while IFS= read -r rel; do
+  rm -f "${TARGET:?}/${rel:?}"
+  d="$rel"
+  while case "$d" in */*) true ;; *) false ;; esac; do
+    d="${d%/*}"; rmdir "${TARGET:?}/${d:?}" 2>/dev/null || break
+  done
+done < "$WORK/remove"
+[ -L "$TARGET/.hook-state" ] || rm -rf "${TARGET:?}/.hook-state"
+through_symlink reports/session-audit.log || rm -f "${TARGET:?}/reports/session-audit.log"
+[ "$KEEP_PROJECT$KEEP_REVIEWS$kept" != "000" ] || rm -f "${RECORD:?}"
+for d in reports .claude; do rmdir "${TARGET:?}/$d" 2>/dev/null || true; done
 echo ""
-echo "Removed. (agent_docs/ and tasks/ kept if you passed --keep-*.)"
+echo "Removed."
+if [ "$kept" -gt 0 ]; then echo "$kept file(s) kept, listed above. Delete them yourself if you don't need them."; fi
+if grep -q 'hooks/citation-gate\.sh' "$TARGET/.claude/settings.json" 2>/dev/null; then
+  echo "Your .claude/settings.json still runs the kit's hooks. Remove those entries from it."
+fi

@@ -69,6 +69,8 @@ Or as a Claude Code plugin, from the shared `tansuasici` marketplace:
 
 > Installed earlier as `claude-research-kit` from the kit's own marketplace? That install keeps updating; to switch, uninstall it and run `/plugin install research-kit@tansuasici`.
 
+`uninstall` removes a file only while it is still what the kit installed. Your own `CLAUDE.md`, and kit files you edited, are kept and listed.
+
 ### Only the skills, for Codex, Antigravity and other agents
 
 If your agent reads `.agents/skills/`, install just the skills:
