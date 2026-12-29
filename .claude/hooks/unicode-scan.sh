@@ -31,10 +31,8 @@ FILE_PATH=$(parse_json_field "file_path")
 [ -z "$FILE_PATH" ] && exit 0
 [ ! -f "$FILE_PATH" ] && exit 0
 
-# Skip binary files
-if ! matches "$(file "$FILE_PATH")" -qi "text"; then
-  exit 0
-fi
+# Skip binary files. Not with `file`: minimal Linux images don't have it.
+LC_ALL=C grep -Iq . "$FILE_PATH" 2>/dev/null || exit 0
 
 # Skip files that legitimately contain Unicode (fonts, locale data, etc.)
 BASENAME=$(basename "$FILE_PATH")
