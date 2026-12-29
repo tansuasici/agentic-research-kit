@@ -1,0 +1,42 @@
+[
+  {
+    "name": "s59-session-start-plugin-mode-yields-to-project-rules",
+    "hook": ".claude/hooks/session-start.sh",
+    "env": {
+      "CLAUDE_PLUGIN_ROOT": "/plugin"
+    },
+    "setup_files": {
+      "MANUSCRIPT_MAP.md": "# Map\n\n## Thesis\n\nA \"quoted\" claim with a \\\\ backslash.\n"
+    },
+    "payload": {
+      "session_id": "t"
+    },
+    "expect": {
+      "exit_code": 0,
+      "context_contains": [
+        "AGENTS.md / CLAUDE.md rules win",
+        "instead of tasks/todo.md",
+        "A \"quoted\" claim with a \\\\ backslash."
+      ]
+    }
+  },
+  {
+    "name": "s60-unicode-scan-warns-on-zero-width-space",
+    "hook": ".claude/hooks/unicode-scan.sh",
+    "setup_files": {
+      "notes.md": "zero\u200bwidth\n"
+    },
+    "payload": {
+      "tool_name": "Write",
+      "tool_input": {
+        "file_path": "{TMPROOT}/notes.md"
+      }
+    },
+    "expect": {
+      "exit_code": 0,
+      "context_contains": [
+        "Zero Width Space (U+200B)"
+      ]
+    }
+  }
+]

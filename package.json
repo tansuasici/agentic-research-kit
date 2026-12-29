@@ -1,13 +1,13 @@
 {
-  "name": "@tansuasici/claude-research-kit",
+  "name": "@tansuasici/agentic-research-kit",
   "version": "0.1.7",
   "description": "Drop-in kit that turns Claude Code from eager intern to rigorous co-author — source-grounded academic writing with deterministic citation discipline",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tansuasici/claude-research-kit.git"
+    "url": "git+https://github.com/tansuasici/agentic-research-kit.git"
   },
-  "homepage": "https://clauderesearchkit.tansuasici.com",
+  "homepage": "https://agenticresearchkit.tansuasici.com",
   "keywords": [
     "claude-code",
     "claude",
@@ -21,7 +21,8 @@
     "agent-config"
   ],
   "bin": {
-    "crk": "bin/claude-research-kit.js"
+    "agentic-research-kit": "bin/agentic-research-kit.js",
+    "crk": "bin/agentic-research-kit.js"
   },
   "files": [
     "bin/",
@@ -47,6 +48,7 @@
     "README.md",
     "CHANGELOG.md",
     ".kit-manifest",
+    ".kit-released.sha256",
     "install.sh",
     "uninstall.sh",
     "VERSION",

@@ -62,7 +62,7 @@ case "$FILE_PATH" in
 esac
 
 # Per-file escape hatch (mirrors unicode-scan's kit-allow-unicode).
-if head -5 "$FILE_PATH" | grep -q "kit-allow-ai-tell" 2>/dev/null; then
+if matches "$(head -5 "$FILE_PATH" 2>/dev/null)" -q "kit-allow-ai-tell"; then
   exit 0
 fi
 
@@ -342,7 +342,7 @@ PY
 
 [ -z "$RESULT" ] && exit 0
 
-SCORE=$(printf '%s\n' "$RESULT" | head -1)
+SCORE="${RESULT%%$'\n'*}"  # not head -1: under pipefail its early exit can kill the hook
 case "$SCORE" in ''|*[!0-9]*) exit 0 ;; esac
 FINDINGS=$(printf '%s\n' "$RESULT" | tail -n +2)
 
@@ -354,14 +354,15 @@ if [ "$SCORE" -ge "$FLOOR" ]; then
     source "$HOOK_LIB/state-counter.sh"
     bump_counter "$ROOT/.hook-state/hook-firings.json" "ai-tell" 2>/dev/null || true
   fi
-  {
+  MSG=$(
     echo "ai-tell: $(basename "$FILE_PATH") reads like machine-generated prose (score ${SCORE}). Rewrite the flagged spans in your own voice:"
     printf '%s\n' "$FINDINGS" | sed 's/^/  - /'
     echo ""
     echo "These are advisory — the kit flags, it does not rewrite. Fix them by hand."
     echo "Legit jargon? add the term to .claude/hooks/project/ai-tell-allow.txt"
     echo "Silence this file? add 'kit-allow-ai-tell' to its first 5 lines."
-  } >&2
+  )
+  emit_context PostToolUse "$MSG"
 fi
 
 exit 0

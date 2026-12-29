@@ -5,7 +5,7 @@
 # Backs the `/note` skill. Writes one timestamped line to
 # `.hook-state/session-journal.md` and reports the new entry count.
 # The journal is transient (gitignored, same lifetime as other .hook-state/*)
-# and is consumed by `.claude/hooks/journal-fold.sh` at session end.
+# and is consumed by the journal-fold.sh hook at session end.
 #
 # Usage:
 #   ./scripts/note.sh <tag> <text>

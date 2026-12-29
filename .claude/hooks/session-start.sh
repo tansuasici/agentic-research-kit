@@ -5,7 +5,7 @@
 # Injects minimal Tier 1 context at session start (manuscript map pointer,
 # thesis, stage/target venue, top reviewer rules, active task, branch + dirty
 # tree). Replaces the CLAUDE.md "Session Boot" rule, which depends on the agent
-# voluntarily following it. Output: JSON with `additionalContext`. Exits 0.
+# voluntarily following it. Output: additionalContext JSON (emit_context). Exits 0.
 #
 
 set -euo pipefail
@@ -53,15 +53,16 @@ append_line ""
 if [ -f "$ROOT/MANUSCRIPT_MAP.md" ]; then
   append_line "Manuscript map: MANUSCRIPT_MAP.md is present. Read it before drafting."
   THESIS=$(awk '/^## Thesis/{f=1;next} f && /^## /{exit} f && NF && $0 !~ /^>/ {print; exit}' "$ROOT/MANUSCRIPT_MAP.md" 2>/dev/null || true)
-  if [ -n "$THESIS" ] && ! printf '%s' "$THESIS" | grep -q '<'; then
+  if [ -n "$THESIS" ] && ! matches "$THESIS" -q '<'; then
     append_line "Thesis → $THESIS"
   fi
   STAGE=$(grep -iE '^\*\*Stage:' "$ROOT/MANUSCRIPT_MAP.md" 2>/dev/null | head -1 | sed 's/^[*]*[Ss]tage:[*]*[[:space:]]*//' || true)
-  [ -n "$STAGE" ] && ! printf '%s' "$STAGE" | grep -q '<' && append_line "Stage → $STAGE"
+  [ -n "$STAGE" ] && ! matches "$STAGE" -q '<' && append_line "Stage → $STAGE"
 fi
 # Plugin install: the kit's docs and templates stay in the plugin, not the project.
 if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ ! -d "$ROOT/agent_docs" ]; then
   append_line "Kit runs as a plugin: read agent_docs/*.md from $CLAUDE_PLUGIN_ROOT/agent_docs/, and copy the MANUSCRIPT_MAP.md template from $CLAUDE_PLUGIN_ROOT/MANUSCRIPT_MAP.md."
+  append_line "This project's own AGENTS.md / CLAUDE.md rules win wherever they conflict with the kit. If the project tracks tasks somewhere else, use that place instead of tasks/todo.md."
 fi
 [ -f "$ROOT/CLAUDE.project.md" ] && append_line "Project overlay: CLAUDE.project.md present — project rules override kit defaults."
 [ -f "$ROOT/STYLE.md" ] && append_line "Style guide: STYLE.md present — match its voice and formatting."
@@ -105,13 +106,6 @@ if [ "${NONEMPTY:-0}" -lt 3 ]; then
   exit 0
 fi
 
-if command -v python3 &>/dev/null; then
-  printf '%s' "$CONTEXT" | python3 -c 'import json,sys; print(json.dumps({"additionalContext": sys.stdin.read()}))'
-elif command -v jq &>/dev/null; then
-  printf '%s' "$CONTEXT" | jq -Rs '{additionalContext: .}'
-else
-  ESCAPED=$(printf '%s' "$CONTEXT" | sed 's/\\/\\\\/g; s/"/\\"/g' | awk 'BEGIN{ORS=""} {print; printf "\\n"}')
-  printf '{"additionalContext":"%s"}\n' "$ESCAPED"
-fi
+emit_context SessionStart "$CONTEXT"
 
 exit 0

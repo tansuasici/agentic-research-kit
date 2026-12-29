@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# doctor.sh — ClaudeResearchKit installation health check
+# doctor.sh — Agentic Research Kit installation health check
 #
 # Verifies the kit is correctly installed: required files present, hooks
 # executable and wired in settings.json, MANUSCRIPT_MAP filled in, bench runnable.
@@ -21,7 +21,7 @@ note() { printf "  ${Y}!${N} %s\n" "$1"; warn=$((warn+1)); }
 info() { printf "  ${B}—${N} %s\n" "$1"; }
 
 echo ""
-echo "ClaudeResearchKit Doctor"
+echo "Agentic Research Kit Doctor"
 echo "========================"
 
 echo ""
@@ -82,7 +82,7 @@ echo "  MANUSCRIPT_MAP"
 echo "  --------------"
 if [ -f MANUSCRIPT_MAP.md ]; then
   THESIS=$(awk '/^## Thesis/{f=1;next} f && /^## /{exit} f && NF && $0 !~ /^>/ {print; exit}' MANUSCRIPT_MAP.md 2>/dev/null || true)
-  if [ -z "$THESIS" ] || printf '%s' "$THESIS" | grep -q '<'; then
+  if [ -z "$THESIS" ] || grep -q '<' <<< "$THESIS"; then
     note "MANUSCRIPT_MAP.md Thesis is still a placeholder — fill it in (the agent reads it first)"
   else
     ok "MANUSCRIPT_MAP.md Thesis is filled in"

@@ -7,8 +7,8 @@
     "name": "tansuasici",
     "url": "https://github.com/tansuasici"
   },
-  "repository": "https://github.com/tansuasici/claude-research-kit",
-  "homepage": "https://clauderesearchkit.tansuasici.com",
+  "repository": "https://github.com/tansuasici/agentic-research-kit",
+  "homepage": "https://agenticresearchkit.tansuasici.com",
   "license": "MIT",
   "skills": [
     "./.claude/skills/"

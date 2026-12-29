@@ -76,13 +76,14 @@ There is no manuscript output and nothing to commit — the journal is gitignore
 ## Lifecycle — where notes go
 
 - **Within the session:** the journal lives at `.hook-state/session-journal.md`, gitignored, accumulating one line per `/note`. It is the across-compaction memory described above.
-- **At session end:** `.claude/hooks/journal-fold.sh` (a SessionEnd hook) reads the journal and **folds `[finding]` and `[decision]` lines into `tasks/handoff-<session-id>.md`** — appending them under a `## Journal` block with per-tag counts, so the next session's Tier-2 boot (`CLAUDE.md → Session Boot`, "read the latest `tasks/handoff-*.md`") inherits them. **`[summary]`-only journals are discarded** — a journal with no findings or decisions is deleted unfolded. Then the journal is cleared so the next session starts clean.
+- **At session end:** the `journal-fold.sh` hook (SessionEnd) reads the journal and **folds `[finding]` and `[decision]` lines into `tasks/handoff-<session-id>.md`** — appending them under a `## Journal` block with per-tag counts, so the next session's Tier-2 boot (`CLAUDE.md → Session Boot`, "read the latest `tasks/handoff-*.md`") inherits them. **`[summary]`-only journals are discarded** — a journal with no findings or decisions is deleted unfolded. Then the journal is cleared so the next session starts clean.
+- **Where no hooks run:** nothing folds the journal for you. Before you end the session, append its `[finding]` and `[decision]` lines to `tasks/handoff-<YYYY-MM-DD>.md` under `## Journal`, then empty the journal.
 
 So a `finding` is a promise that survives twice — across compaction (re-read) and across sessions (folded to handoff). A `summary` survives neither; it is honestly transient.
 
 ## Pairs With
 
-- **`.claude/hooks/journal-fold.sh`** (SessionEnd) — the consumer: folds findings + decisions into the handoff, discards summary-only. Runs alongside `session-end.sh` (the `/scorecard` audit hook).
+- **`journal-fold.sh`** (SessionEnd hook) — the consumer: folds findings + decisions into the handoff, discards summary-only. Runs alongside `session-end.sh` (the `/scorecard` audit hook).
 - **`CLAUDE.md → After Compaction`** — the reader: step 5 re-reads the journal to recover pre-compaction findings. `/note` exists so that step has something to recover.
 - **`tasks/handoff-*.md`** — the destination for folded findings/decisions; read at session boot when continuing work.
 - **`tasks/decisions.md`** — for a *durable, manuscript-level* decision (framing, scope, methods, an approved Protected Claim). A `/note decision` is its short-term cousin; promote it here if it will outlive the session.

@@ -193,6 +193,31 @@ def run_scenario(scenario):
             if (proc.stdout or "").strip() != "":
                 failures.append(f"stdout expected empty, got {len(proc.stdout)} chars")
 
+        # Claude reads a hook's stderr only at exit 2, and at exit 0 only
+        # hookSpecificOutput.additionalContext. Text anywhere else is lost, so
+        # every hook scenario is held to that, whatever it expects.
+        context = ""
+        if "/hooks/" in hook_rel:
+            if proc.returncode == 2:
+                if not proc.stderr.strip():
+                    failures.append("blocks without a reason on stderr")
+                if proc.stdout.strip():
+                    failures.append("exit 2 with text on stdout, which Claude never sees")
+            elif proc.stdout.strip():
+                try:
+                    hso = json.loads(proc.stdout)["hookSpecificOutput"]
+                    context = hso["additionalContext"]
+                    if not hso.get("hookEventName"):
+                        failures.append("additionalContext without a hookEventName")
+                except (ValueError, KeyError, TypeError):
+                    failures.append("exit 0 with stdout that is not hookSpecificOutput.additionalContext")
+        for needle in scenario.get("expect", {}).get("context_contains", []):
+            if needle not in context:
+                failures.append(f"context missing substring {needle!r}")
+        for needle in scenario.get("expect", {}).get("context_not_contains", []):
+            if needle in context:
+                failures.append(f"context unexpectedly contains {needle!r}")
+
         # state_assertions (list of {file, field, value})
         for assertion in scenario.get("expect", {}).get("state", []):
             value, err = load_state_field(

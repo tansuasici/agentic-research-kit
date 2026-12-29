@@ -1,6 +1,6 @@
 <!--
   Generated from CLAUDE.md by scripts/convert.sh — DO NOT EDIT BY HAND.
-  CLAUDE.md is the single source of truth for ClaudeResearchKit.
+  CLAUDE.md is the single source of truth for Agentic Research Kit.
   Re-run: ./scripts/convert.sh agents-md
 -->
 

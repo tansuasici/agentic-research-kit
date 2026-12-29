@@ -43,38 +43,39 @@ GIT_PUSH='git\s+(-c\s+\S+\s+)*push'
 # the patterns ran from `git push` to the end of the line and took the later
 # `main` for a push target. (`2>&1` splits too; harmless, the push arguments
 # stay in the left-hand segment.)
-SEGMENTS="$COMMAND"
-SEGMENTS="${SEGMENTS//&&/$'\n'}"
-SEGMENTS="${SEGMENTS//||/$'\n'}"
-SEGMENTS="${SEGMENTS//;/$'\n'}"
-SEGMENTS="${SEGMENTS//|/$'\n'}"
-SEGMENTS="${SEGMENTS//&/$'\n'}"
+# One tr and one grep for the whole command: a process per segment takes
+# seconds on a long one, and a hook that times out checks nothing.
+PUSHES=$(printf '%s\n' "$COMMAND" | tr ';|&' '\n\n\n' | grep -oE "${GIT_PUSH}(\s.*)?$") || PUSHES=""
 
 block_protected() {
   bump_branch_block
-  echo "BLOCKED: $1"
-  echo ""
-  echo "Create a feature branch and open a PR instead:"
-  echo "  git checkout -b feat/your-feature"
-  echo "  git push -u origin feat/your-feature"
+  {
+    echo "BLOCKED: $1"
+    echo ""
+    echo "Create a feature branch and open a PR instead:"
+    echo "  git checkout -b feat/your-feature"
+    echo "  git push -u origin feat/your-feature"
+  } >&2
   exit 2
 }
 
-# $1 = one segment, cut so it starts at `git … push`.
-check_push() {
-  local PUSH="$1"
+# $1 = the pushes, one per line, each starting at `git … push`. Every check runs
+# once over all lines, so the time doesn't grow with a process per push.
+check_pushes() {
+  local PUSH="$1" NO_LEASE
 
   # Force push: always block, regardless of branch. Allow --force-with-lease
   # (only overwrites if the remote matches expectations).
-  if echo "$PUSH" | grep -qE -- "--force-with-lease"; then
-    :
-  elif echo "$PUSH" | grep -qE -- "\s--force\b|\s-f\b"; then
+  NO_LEASE=$(printf '%s\n' "$PUSH" | grep -vE -- "--force-with-lease") || NO_LEASE=""
+  if matches "$NO_LEASE" -qE -- "\s--force\b|\s-f\b"; then
     bump_branch_block
-    echo "BLOCKED: Force push detected"
-    echo ""
-    echo "Force pushing can overwrite remote history."
-    echo "Consider using --force-with-lease for a safer alternative,"
-    echo "or get explicit approval from the user before force pushing."
+    {
+      echo "BLOCKED: Force push detected"
+      echo ""
+      echo "Force pushing can overwrite remote history."
+      echo "Consider using --force-with-lease for a safer alternative,"
+      echo "or get explicit approval from the user before force pushing."
+    } >&2
     exit 2
   fi
 
@@ -85,16 +86,16 @@ check_push() {
   #   2. a refspec whose DESTINATION is protected: HEAD:main | local:master |
   #      main:main. `git push origin main:feature` is allowed — that pushes
   #      local main to a feature branch, not to remote main.
-  if echo "$PUSH" | grep -qE "^${GIT_PUSH}\s+(\S+\s+)*(main|master)(\s|$)" \
-    || echo "$PUSH" | grep -qE ":(main|master)(\s|$)"; then
+  if matches "$PUSH" -qE "^${GIT_PUSH}\s+(\S+\s+)*(main|master)(\s|$)" \
+    || matches "$PUSH" -qE ":(main|master)(\s|$)"; then
     block_protected "Direct push to main/master branch"
   fi
 
   # `git push <remote> HEAD`, or a bare `git push [-u] [origin]`, while on
   # main/master resolves to the protected branch.
   local ON_HEAD="" BARE="" CURRENT_BRANCH=""
-  if echo "$PUSH" | grep -qE "^${GIT_PUSH}\s+\S+\s+HEAD\b"; then ON_HEAD=1; fi
-  if echo "$PUSH" | grep -qE "^${GIT_PUSH}(\s+(-u|--set-upstream))?(\s+origin)?\s*$"; then BARE=1; fi
+  if matches "$PUSH" -qE "^${GIT_PUSH}\s+\S+\s+HEAD\b"; then ON_HEAD=1; fi
+  if matches "$PUSH" -qE "^${GIT_PUSH}(\s+(-u|--set-upstream))?(\s+origin)?\s*$"; then BARE=1; fi
   [ -z "$ON_HEAD" ] && [ -z "$BARE" ] && return 0
 
   CURRENT_BRANCH=$(git branch --show-current 2>/dev/null) || CURRENT_BRANCH=""
@@ -107,10 +108,6 @@ check_push() {
   return 0
 }
 
-while IFS= read -r SEGMENT; do
-  PUSH_PART=$(echo "$SEGMENT" | grep -oE "${GIT_PUSH}(\s.*)?$" | head -n 1) || PUSH_PART=""
-  [ -z "$PUSH_PART" ] && continue
-  check_push "$PUSH_PART"
-done <<< "$SEGMENTS"
+[ -z "$PUSHES" ] || check_pushes "$PUSHES"
 
 exit 0

@@ -16,7 +16,7 @@ The kit makes deterministic-enforcement promises — *"a `\cite` with no `.bib` 
 
 Exit codes: `0` all pass, `1` one or more fail, `2` runner error. Each scenario runs in a **fresh temp directory** — no shared state.
 
-## What's covered (58 scenarios)
+## What's covered (60 scenarios)
 
 | # | Scenario | What it asserts |
 |---|---|---|
@@ -78,6 +78,10 @@ Exit codes: `0` all pass, `1` one or more fail, `2` runner error. Each scenario 
 | s56 | `citation-gate-lstlisting-deeply-nested-caption` | 3-level brace nesting in the caption → passed |
 | s57 | `citation-gate-lstlisting-fake-label-in-caption` | `label=` inside the caption text is not an option → failed |
 | s58 | `citation-gate-lstlisting-other-ref-still-dangles` | listing label resolves, an unrelated missing `\ref` still fails |
+| s59 | `session-start-plugin-mode-yields-to-project-rules` | as a plugin, says the project's own rules and task tracking win |
+| s60 | `unicode-scan-warns-on-zero-width-space` | the warning reaches Claude as `additionalContext` |
+
+Every hook scenario also checks where the text goes. Claude sees a hook's stderr at exit 2 and `hookSpecificOutput.additionalContext` at exit 0, so a block with nothing on stderr, or any other text on stdout, fails the scenario.
 
 ## Add a scenario
 
@@ -92,7 +96,7 @@ Drop a JSON object (or a list of them) in `bench/scenarios/<name>.json`:
   "payload": { "tool_name": "Edit", "tool_input": { "file_path": "{TMPROOT}/x.tex" } },
   "expect": {
     "exit_code": 2,
-    "stdout_contains": ["BLOCKED"],
+    "stderr_contains": ["BLOCKED"],
     "state": [ { "file": ".hook-state/last_quality_gate.json", "field": "status", "equals": "failed" } ],
     "file_grew": ["reports/session-audit.log"]
   },
@@ -100,7 +104,7 @@ Drop a JSON object (or a list of them) in `bench/scenarios/<name>.json`:
 }
 ```
 
-Variables: `{TMPROOT}` (the per-scenario temp dir), `{KIT_ROOT}` (the kit checkout). All `expect.*` keys are optional; the minimum useful assertion is `exit_code`.
+Variables: `{TMPROOT}` (the per-scenario temp dir), `{KIT_ROOT}` (the kit checkout). `context_contains` / `context_not_contains` check the text a hook passes to Claude at exit 0. All `expect.*` keys are optional; the minimum useful assertion is `exit_code`.
 
 ## What it deliberately does not do
 

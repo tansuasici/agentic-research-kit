@@ -50,11 +50,11 @@ The version lives in six places, and all of them must match:
    `### Bug Fixes`. Leave out `docs`, `test`, `chore`, and `ci` commits:
 
    ```markdown
-   ## [NEW](https://github.com/tansuasici/claude-research-kit/compare/vOLD...vNEW) (YYYY-MM-DD)
+   ## [NEW](https://github.com/tansuasici/agentic-research-kit/compare/vOLD...vNEW) (YYYY-MM-DD)
 
    ### Bug Fixes
 
-   * **scope:** subject ([#PR](https://github.com/tansuasici/claude-research-kit/issues/PR)) ([abc1234](https://github.com/tansuasici/claude-research-kit/commit/<full-sha>))
+   * **scope:** subject ([#PR](https://github.com/tansuasici/agentic-research-kit/issues/PR)) ([abc1234](https://github.com/tansuasici/agentic-research-kit/commit/<full-sha>))
    ```
 
    To list the commits since the last tag, run
@@ -77,7 +77,7 @@ The version lives in six places, and all of them must match:
 
    ```bash
    npm publish --access public
-   npm view @tansuasici/claude-research-kit version   # can lag a few minutes
+   npm view @tansuasici/agentic-research-kit version   # can lag a few minutes
    ```
 
 6. **Docs site.** The site has its own repo and deploys from its server-side

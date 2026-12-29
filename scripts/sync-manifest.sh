@@ -21,7 +21,7 @@ generate() {
     for f in \
       CLAUDE.md CLAUDE.project.md MANUSCRIPT_MAP.md STYLE.md VAULT.md ARTIFACTS.md \
       AGENTS.md README.md CHANGELOG.md LICENSE VERSION \
-      package.json install.sh uninstall.sh .gitignore \
+      package.json install.sh uninstall.sh .gitignore .kit-released.sha256 \
       .claude-plugin/plugin.json .claude-plugin/marketplace.json \
       .github/workflows/validate.yml; do
       [ -f "$f" ] && echo "$f"
