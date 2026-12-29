@@ -48,6 +48,7 @@
     "README.md",
     "CHANGELOG.md",
     ".kit-manifest",
+    ".kit-released.sha256",
     "install.sh",
     "uninstall.sh",
     "VERSION",

@@ -69,7 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # old-name.test.sh installs the v0.1.7 tag
+          fetch-depth: 0  # old-name.test.sh reads the v0.1.x tags
       - name: Make scripts executable
         run: chmod +x .claude/hooks/*.sh scripts/*.sh install.sh uninstall.sh
       - name: Smoke-test install lifecycle

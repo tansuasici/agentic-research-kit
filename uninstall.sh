@@ -88,10 +88,12 @@ through_symlink() {
   done
 }
 
-# Candidates: what install.sh recorded, plus this version's own files for an
-# install from before there was a record. Only under the paths listed above.
+# Candidates: what install.sh recorded, plus this version's own files and those
+# of 0.1.7 and older, which kept no record. Only under the paths listed above.
 : > "$WORK/record"
-[ -f "$RECORD" ] && cat "$RECORD" > "$WORK/record"
+for f in "$RECORD" "$SRC/.kit-released.sha256"; do
+  if [ -f "$f" ]; then cat "$f" >> "$WORK/record"; fi
+done
 { cut -c67- "$WORK/record"; (cd "$SRC" && find "${to_remove[@]}" -type f 2>/dev/null || true); } | sort -u > "$WORK/all"
 printf '%s\n' "${to_remove[@]}" > "$WORK/roots"
 awk 'NR == FNR { root[$0]; next }

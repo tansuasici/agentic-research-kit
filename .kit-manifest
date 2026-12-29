@@ -49,6 +49,7 @@
 .claude/skills/submission-pipeline/SKILL.md
 .github/workflows/validate.yml
 .gitignore
+.kit-released.sha256
 AGENTS.md
 ARTIFACTS.md
 CHANGELOG.md
