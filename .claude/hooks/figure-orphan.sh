@@ -124,8 +124,8 @@ if [ -n "$WARN" ]; then
     source "$HOOK_LIB/state-counter.sh"
     bump_counter "$ROOTDIR/.hook-state/hook-firings.json" "figure-orphan" 2>/dev/null || true
   fi
-  echo "figure-orphan:" >&2
-  printf '%s\n' "$WARN" | sed 's/^/  - /' >&2
+  emit_context PostToolUse "figure-orphan:
+$(printf '%s\n' "$WARN" | sed 's/^/  - /')"
 fi
 
 exit 0

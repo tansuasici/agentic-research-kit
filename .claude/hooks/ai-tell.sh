@@ -354,14 +354,15 @@ if [ "$SCORE" -ge "$FLOOR" ]; then
     source "$HOOK_LIB/state-counter.sh"
     bump_counter "$ROOT/.hook-state/hook-firings.json" "ai-tell" 2>/dev/null || true
   fi
-  {
+  MSG=$(
     echo "ai-tell: $(basename "$FILE_PATH") reads like machine-generated prose (score ${SCORE}). Rewrite the flagged spans in your own voice:"
     printf '%s\n' "$FINDINGS" | sed 's/^/  - /'
     echo ""
     echo "These are advisory — the kit flags, it does not rewrite. Fix them by hand."
     echo "Legit jargon? add the term to .claude/hooks/project/ai-tell-allow.txt"
     echo "Silence this file? add 'kit-allow-ai-tell' to its first 5 lines."
-  } >&2
+  )
+  emit_context PostToolUse "$MSG"
 fi
 
 exit 0

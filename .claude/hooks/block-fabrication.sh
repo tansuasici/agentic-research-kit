@@ -87,14 +87,16 @@ esac
 
 if [ "$BLOCKED" = true ]; then
   bump_counter "$ROOT/.hook-state/hook-firings.json" "block-fabrication"
-  echo "BLOCKED: $REASON"
-  echo ""
-  echo "File: $FILE_PATH"
-  echo ""
-  echo "Do not write a reference you cannot back with a real source. Either supply"
-  echo "the verified metadata, or leave an honest prose placeholder ([CITE]) and"
-  echo "tell the author what is missing. Bypass with RESEARCH_APPROVED=1 only for"
-  echo "references you have independently verified."
+  {
+    echo "BLOCKED: $REASON"
+    echo ""
+    echo "File: $FILE_PATH"
+    echo ""
+    echo "Do not write a reference you cannot back with a real source. Either supply"
+    echo "the verified metadata, or leave an honest prose placeholder ([CITE]) and"
+    echo "tell the author what is missing. Bypass with RESEARCH_APPROVED=1 only for"
+    echo "references you have independently verified."
+  } >&2
   exit 2
 fi
 

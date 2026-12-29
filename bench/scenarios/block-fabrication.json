@@ -9,7 +9,7 @@
         "content": "@article{key, author = {Smith, J.}, title = {T}, year = {2020}, doi = {10.xxxx/zzzz}}"
       }
     },
-    "expect": { "exit_code": 2, "stdout_contains": ["BLOCKED"] },
+    "expect": { "exit_code": 2, "stderr_contains": ["BLOCKED"] },
     "notes": "A fabricated, placeholder-shaped DOI must be blocked before it is written."
   },
   {
@@ -22,7 +22,7 @@
         "content": "@article{key, author = {}, title = {Foo}, year = {2020}}"
       }
     },
-    "expect": { "exit_code": 2, "stdout_contains": ["BLOCKED"] },
+    "expect": { "exit_code": 2, "stderr_contains": ["BLOCKED"] },
     "notes": "An empty required .bib field is a stub reference masquerading as real."
   },
   {

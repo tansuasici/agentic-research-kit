@@ -11,6 +11,8 @@
 set -euo pipefail
 
 INPUT=$(cat)
+HOOK_LIB="$(cd "$(dirname "$0")/lib" 2>/dev/null && pwd)"
+source "$HOOK_LIB/json-parse.sh"
 
 PROMPT=""
 if command -v python3 &>/dev/null; then
@@ -67,13 +69,6 @@ fi
 
 [ -z "$REMINDERS" ] && exit 0
 
-if command -v python3 &>/dev/null; then
-  printf '%s' "$REMINDERS" | python3 -c 'import json,sys; print(json.dumps({"additionalContext": sys.stdin.read().rstrip()}))'
-elif command -v jq &>/dev/null; then
-  printf '%s' "$REMINDERS" | jq -Rs '{additionalContext: (. | rtrimstr("\n"))}'
-else
-  ESCAPED=$(printf '%s' "$REMINDERS" | sed 's/\\/\\\\/g; s/"/\\"/g' | awk 'BEGIN{ORS=""} {print; printf "\\n"}')
-  printf '{"additionalContext":"%s"}\n' "$ESCAPED"
-fi
+emit_context UserPromptSubmit "${REMINDERS%$'\n'}"
 
 exit 0

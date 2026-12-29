@@ -61,7 +61,7 @@ if [ "$WORDS" -gt "$THRESHOLD" ]; then
     source "$HOOK_LIB/state-counter.sh"
     bump_counter "$ROOT/.hook-state/hook-firings.json" "word-budget" 2>/dev/null || true
   fi
-  echo "word-budget: $(basename "$FILE_PATH") is ${WORDS} words, budget ${BUDGET} (+10% grace = ${THRESHOLD}). Tighten it or raise the budget in MANUSCRIPT_MAP.md." >&2
+  emit_context PostToolUse "word-budget: $(basename "$FILE_PATH") is ${WORDS} words, budget ${BUDGET} (+10% grace = ${THRESHOLD}). Tighten it or raise the budget in MANUSCRIPT_MAP.md."
 fi
 
 exit 0

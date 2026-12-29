@@ -63,11 +63,13 @@ esac
 
 if [ "$BLOCKED" = true ]; then
   bump_counter "$ROOT/.hook-state/hook-firings.json" "protect-sources"
-  echo "BLOCKED: $REASON — $FILE_PATH"
-  echo ""
-  echo "This is immutable research material. To derive from it, write to a NEW file"
-  echo "(e.g. notes/, vault/) instead of editing the source. If you genuinely must"
-  echo "change it, ask the author or set RESEARCH_APPROVED=1."
+  {
+    echo "BLOCKED: $REASON — $FILE_PATH"
+    echo ""
+    echo "This is immutable research material. To derive from it, write to a NEW file"
+    echo "(e.g. notes/, vault/) instead of editing the source. If you genuinely must"
+    echo "change it, ask the author or set RESEARCH_APPROVED=1."
+  } >&2
   exit 2
 fi
 

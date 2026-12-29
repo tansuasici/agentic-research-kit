@@ -52,11 +52,13 @@ SEGMENTS="${SEGMENTS//&/$'\n'}"
 
 block_protected() {
   bump_branch_block
-  echo "BLOCKED: $1"
-  echo ""
-  echo "Create a feature branch and open a PR instead:"
-  echo "  git checkout -b feat/your-feature"
-  echo "  git push -u origin feat/your-feature"
+  {
+    echo "BLOCKED: $1"
+    echo ""
+    echo "Create a feature branch and open a PR instead:"
+    echo "  git checkout -b feat/your-feature"
+    echo "  git push -u origin feat/your-feature"
+  } >&2
   exit 2
 }
 
@@ -70,11 +72,13 @@ check_push() {
     :
   elif echo "$PUSH" | grep -qE -- "\s--force\b|\s-f\b"; then
     bump_branch_block
-    echo "BLOCKED: Force push detected"
-    echo ""
-    echo "Force pushing can overwrite remote history."
-    echo "Consider using --force-with-lease for a safer alternative,"
-    echo "or get explicit approval from the user before force pushing."
+    {
+      echo "BLOCKED: Force push detected"
+      echo ""
+      echo "Force pushing can overwrite remote history."
+      echo "Consider using --force-with-lease for a safer alternative,"
+      echo "or get explicit approval from the user before force pushing."
+    } >&2
     exit 2
   fi
 

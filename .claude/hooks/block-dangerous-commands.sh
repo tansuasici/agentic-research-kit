@@ -119,12 +119,14 @@ fi
 
 if [ "$BLOCKED" = true ]; then
   bump_counter "$ROOT/.hook-state/hook-firings.json" "block-dangerous-commands"
-  echo "BLOCKED: $REASON"
-  echo ""
-  echo "Command: $COMMAND"
-  echo ""
-  echo "This command is potentially destructive and hard to reverse."
-  echo "Get explicit approval from the user before running it."
+  {
+    echo "BLOCKED: $REASON"
+    echo ""
+    echo "Command: $COMMAND"
+    echo ""
+    echo "This command is potentially destructive and hard to reverse."
+    echo "Get explicit approval from the user before running it."
+  } >&2
   exit 2
 fi
 

@@ -59,7 +59,7 @@
       "intro.tex": "% budget: 5\nThe agent harness evaluates tool call accuracy across many long horizon tasks repeatedly today.\n"
     },
     "payload": { "tool_name": "Edit", "tool_input": { "file_path": "{TMPROOT}/intro.tex" } },
-    "expect": { "exit_code": 0, "stderr_contains": ["word-budget"] }
+    "expect": { "exit_code": 0, "context_contains": ["word-budget"] }
   },
   {
     "name": "s30-word-budget-quiet-under-budget",
@@ -68,7 +68,7 @@
       "intro.tex": "% budget: 500\nShort intro paragraph.\n"
     },
     "payload": { "tool_name": "Edit", "tool_input": { "file_path": "{TMPROOT}/intro.tex" } },
-    "expect": { "exit_code": 0, "stderr_not_contains": ["word-budget"] }
+    "expect": { "exit_code": 0, "context_not_contains": ["word-budget"] }
   },
   {
     "name": "s31-figure-orphan-warns-orphan-label",
@@ -77,7 +77,7 @@
       "main.tex": "\\documentclass{article}\\begin{document}\n\\begin{figure}\\caption{x}\\label{fig:orphan}\\end{figure}\n\\end{document}\n"
     },
     "payload": { "tool_name": "Edit", "tool_input": { "file_path": "{TMPROOT}/main.tex" } },
-    "expect": { "exit_code": 0, "stderr_contains": ["orphan"] },
+    "expect": { "exit_code": 0, "context_contains": ["orphan"] },
     "notes": "A \\label{fig:...} never \\ref'd is an orphan float — the reverse of what citation-gate checks."
   },
   {
@@ -87,6 +87,6 @@
       "main.tex": "\\documentclass{article}\\begin{document}\nSee Fig.~\\ref{fig:ok}.\n\\begin{figure}\\caption{x}\\label{fig:ok}\\end{figure}\n\\end{document}\n"
     },
     "payload": { "tool_name": "Edit", "tool_input": { "file_path": "{TMPROOT}/main.tex" } },
-    "expect": { "exit_code": 0, "stderr_not_contains": ["figure-orphan"] }
+    "expect": { "exit_code": 0, "context_not_contains": ["figure-orphan"] }
   }
 ]
