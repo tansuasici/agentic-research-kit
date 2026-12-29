@@ -38,5 +38,41 @@
         "Zero Width Space (U+200B)"
       ]
     }
+  },
+  {
+    "name": "s61-unicode-scan-warns-on-text-direction-control",
+    "hook": ".claude/hooks/unicode-scan.sh",
+    "setup_files": {
+      "notes.md": "if user != \"admin\u202e \u2066\":\n"
+    },
+    "payload": {
+      "tool_name": "Write",
+      "tool_input": {
+        "file_path": "{TMPROOT}/notes.md"
+      }
+    },
+    "expect": {
+      "exit_code": 0,
+      "context_contains": [
+        "Text-direction controls (U+202A-202E"
+      ]
+    }
+  },
+  {
+    "name": "s62-unicode-scan-quiet-on-right-to-left-letters",
+    "hook": ".claude/hooks/unicode-scan.sh",
+    "setup_files": {
+      "notes.md": "\u0627\u0644\u0633\u0644\u0627\u0645 \u05e9\u05dc\u05d5\u05dd \u0131\u011f\u015f\n"
+    },
+    "payload": {
+      "tool_name": "Write",
+      "tool_input": {
+        "file_path": "{TMPROOT}/notes.md"
+      }
+    },
+    "expect": {
+      "exit_code": 0,
+      "stdout_empty": true
+    }
   }
 ]
