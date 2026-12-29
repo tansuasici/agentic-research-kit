@@ -4,7 +4,7 @@
 
 <h1 align="center">Agentic Research Kit</h1>
 
-<p align="center">Drop-in templates that make Claude Code behave like a rigorous co-author instead of an eager intern — for scholarly writing in LaTeX&nbsp;+&nbsp;BibTeX.</p>
+<p align="center">Source-grounded academic writing with an AI agent, in LaTeX&nbsp;and&nbsp;BibTeX. Every claim cites a real source, or prints&nbsp;[?].</p>
 
 <p align="center">
   <b><a href="https://agenticresearchkit.tansuasici.com">Documentation</a></b> ·
@@ -21,7 +21,7 @@
 
 ## The Problem
 
-Out of the box, Claude Code writes *fluent* academic prose — which is exactly the danger. It will:
+Out of the box, an AI agent writes *fluent* academic prose — which is exactly the danger. It will:
 - Invent a citation, DOI, author, or page number that looks real but isn't
 - State a statistic or measured value it doesn't actually have
 - Overclaim — "causes" where the evidence only licenses "is associated with"
@@ -216,7 +216,7 @@ The analogue of stack templates — discipline-specific conventions that supplem
 
 ## Literature Vault (module)
 
-An incremental, interlinked **annotated bibliography** — the evidence layer the cardinal rule depends on ("every claim traces to a real source" is only as strong as how well your sources are organized). Based on the Karpathy LLM-wiki pattern: Claude builds and maintains the vault from your raw sources, self-contained and offline.
+An incremental, interlinked **annotated bibliography** — the evidence layer the cardinal rule depends on ("every claim traces to a real source" is only as strong as how well your sources are organized). Based on the Karpathy LLM-wiki pattern: the agent builds and maintains the vault from your raw sources, self-contained and offline.
 
 - `sources/` holds raw, **immutable** material (PDFs, notes); `vault/` is the maintained knowledge base (`summaries/<bibkey>.md`, `concepts/`, `entities/`).
 - `/lit-ingest` reads a source → writes an annotated summary (claims with locators, limitations, quotes) → **proposes the `references.bib` entry from the document itself** (never fabricated) → cross-references concepts/entities.

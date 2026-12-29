@@ -6,7 +6,7 @@
     "url": "https://github.com/tansuasici"
   },
   "metadata": {
-    "description": "Discipline kit that turns Claude Code into a rigorous academic co-author. Source-grounded writing for LaTeX + BibTeX with deterministic citation enforcement.",
+    "description": "Source-grounded academic writing with an AI agent, in LaTeX and BibTeX. Every claim cites a real source, or prints [?].",
     "version": "0.1.8"
   },
   "plugins": [

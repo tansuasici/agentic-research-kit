@@ -1,7 +1,7 @@
 {
   "name": "@tansuasici/agentic-research-kit",
   "version": "0.1.8",
-  "description": "Drop-in kit that turns Claude Code from eager intern to rigorous co-author — source-grounded academic writing with deterministic citation discipline",
+  "description": "Source-grounded academic writing with an AI agent, in LaTeX and BibTeX. Every claim cites a real source, or prints [?].",
   "license": "MIT",
   "repository": {
     "type": "git",

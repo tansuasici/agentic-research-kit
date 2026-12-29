@@ -5,7 +5,7 @@ layer the kit's cardinal rule depends on. "Every claim traces to a real source" 
 only as strong as how well your sources are organized. The vault is where
 `/literature-review` and the `fact-checker` agent get grounded evidence.
 
-Based on the Karpathy LLM-wiki pattern: Claude incrementally builds and maintains
+Based on the Karpathy LLM-wiki pattern: the agent incrementally builds and maintains
 the vault from raw sources. It compounds — every source you add makes the next
 draft better-grounded.
 
@@ -21,7 +21,7 @@ draft better-grounded.
 sources/                     # RAW material — immutable (protect-sources.sh)
   <anything>.pdf / .txt / .md #   downloaded papers, extracted text, your notes
 references.bib               # the bibliography (cite keys)
-vault/                       # Claude-MAINTAINED knowledge base (derived from sources/)
+vault/                       # Agent-MAINTAINED knowledge base (derived from sources/)
   index.md                  #   navigation: every source, theme, entity
   log.md                    #   append-only activity log
   summaries/<bibkey>.md     #   one annotated page per source (the heart of the vault)
