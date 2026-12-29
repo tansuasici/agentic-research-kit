@@ -31,7 +31,11 @@ plan "$P"
 for f in CLAUDE.md .claude/settings.json .claude/skills/mine/SKILL.md scripts scripts/run.sh tasks tasks/todo.md reports reports/r.md .claude/hooks .claude/hooks/mine.sh .claude/hooks/ai-tell.sh MANUSCRIPT_MAP.md; do spares "$f" "own files"; done
 for f in .claude/hooks/citation-gate.sh agent_docs/statistics.md STYLE.md; do removes "$f" "own files"; done
 grep -q "keep    CLAUDE.md" "$TMP/plan" && ok || bad "doesn't say CLAUDE.md is kept"
-plan "$P" --keep-project; spares STYLE.md "--keep-project"
+echo "my concept" > "$P/vault/index.md"; echo "my page" > "$P/artifacts/mine.html"; plan "$P"
+for f in VAULT.md ARTIFACTS.md vault/log.md vault/_templates/source.md artifacts/index.html; do removes "$f" "unchanged"; done
+for f in vault/index.md artifacts/mine.html; do spares "$f" "own notes"; done
+grep -q "keep    vault/index.md" "$TMP/plan" && ok || bad "doesn't list a kept vault file"
+plan "$P" --keep-project; spares STYLE.md "--keep-project"; spares vault/log.md "--keep-project"
 
 echo "installed by another version"
 # The record, not this version's files, says what the kit wrote.

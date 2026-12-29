@@ -10,7 +10,8 @@
 # Flags:
 #   --dry-run        Show what would be removed; change nothing
 #   --keep-reviews   Preserve tasks/ (reviews, decisions, todo)
-#   --keep-project   Preserve overlay (CLAUDE.project.md, MANUSCRIPT_MAP.md, STYLE.md, agent_docs/field)
+#   --keep-project   Preserve overlay (CLAUDE.project.md, MANUSCRIPT_MAP.md, STYLE.md, agent_docs/field,
+#                    vault/, artifacts/)
 #   --force          Remove without confirmation
 #   --skills-only    Remove what install.sh --skills-only added, except files you changed
 #
@@ -24,7 +25,7 @@ while [ $# -gt 0 ]; do
     --keep-project) KEEP_PROJECT=1; shift ;;
     --force) FORCE=1; shift ;;
     --skills-only) SKILLS_ONLY=1; shift ;;
-    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "Unknown flag: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
   esac
@@ -61,9 +62,9 @@ KIT_MANAGED=(
   "agent_docs/finding-sources.md"
   "agent_docs/academic-style.md" "agent_docs/turkish-style.md" "agent_docs/statistics.md"
   "agent_docs/reproducibility.md" "agent_docs/peer-review.md"
-  "scripts" "bench"
+  "scripts" "bench" "VAULT.md" "ARTIFACTS.md"
 )
-OVERLAY=( "CLAUDE.project.md" "MANUSCRIPT_MAP.md" "STYLE.md" "agent_docs/field" )
+OVERLAY=( "CLAUDE.project.md" "MANUSCRIPT_MAP.md" "STYLE.md" "agent_docs/field" "vault" "artifacts" )
 REVIEWS=( "tasks" )
 
 to_remove=( "${KIT_MANAGED[@]}" )
@@ -127,7 +128,7 @@ while IFS= read -r rel; do
 done < "$WORK/remove"
 [ -L "$TARGET/.hook-state" ] || rm -rf "${TARGET:?}/.hook-state"
 through_symlink reports/session-audit.log || rm -f "${TARGET:?}/reports/session-audit.log"
-[ "$KEEP_PROJECT$KEEP_REVIEWS$kept" != "000" ] || rm -f "${RECORD:?}"
+through_symlink .claude/research-kit.sha256 || rm -f "${RECORD:?}"
 for d in reports .claude; do rmdir "${TARGET:?}/$d" 2>/dev/null || true; done
 echo ""
 echo "Removed."

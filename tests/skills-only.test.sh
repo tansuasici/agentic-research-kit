@@ -7,6 +7,7 @@
 #   CODE_KIT=/path/to/claude-code-kit   also test next to the real Code Kit
 #
 set -uo pipefail
+unset CLAUDE_PROJECT_DIR
 KIT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP=$(mktemp -d); trap 'rm -rf "${TMP:?}"' EXIT
 KIT=".agents/kits/research-kit"
@@ -15,7 +16,7 @@ ok()  { PASS=$((PASS+1)); }
 bad() { FAIL=$((FAIL+1)); echo "  FAIL: $1"; }
 check() { local what="$1"; shift; if "$@" >/dev/null 2>&1; then ok; else bad "$what"; fi; }
 refute() { local what="$1"; shift; if "$@" >/dev/null 2>&1; then bad "$what"; else ok; fi; }
-snap() { (cd "$1" && find . \( -type f -o -type l \) -exec cksum {} + | sort -k3); }
+snap() { (cd "$1" && find . \( -type f -o -type l \) -exec cksum {} + 2>/dev/null | sort -k3); }
 crk() { bash "$KIT_ROOT/install.sh" "$1" --skills-only "${@:2}"; }
 uncrk() { bash "$KIT_ROOT/uninstall.sh" "$1" --skills-only --force "${@:2}"; }
 new() { mkdir -p "$TMP/$1"; echo "$TMP/$1"; }

@@ -60,6 +60,8 @@ bash "$KIT/uninstall.sh" "$TMP" --force >/dev/null 2>&1 || fail "uninstall faile
 grep -q "MY PROJECT RULE" "$TMP/CLAUDE.project.md" || fail "uninstall removed a file the user edited"
 [ -e "$TMP/main.tex" ] || fail "uninstall removed the manuscript"
 [ -e "$TMP/scripts" ] && fail "scripts/ still present after uninstall"
+left=$(cd "$TMP" && find . -type f ! -path './.git/*' ! -path './.kit-backup/*' | sort | tr '\n' ' ')
+[ "$left" = "./CLAUDE.project.md ./main.tex ./references.bib " ] || fail "unexpected files after uninstall: $left"
 ok "uninstalled cleanly; the edited file is kept"
 
 echo "test-install: PASS"
