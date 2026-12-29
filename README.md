@@ -81,7 +81,7 @@ If your agent reads `.agents/skills/`, install just the skills:
 npx @tansuasici/agentic-research-kit init --skills-only
 ```
 
-This writes to `.agents/skills/` and `.agents/kits/research-kit/`, and creates `MANUSCRIPT_MAP.md` if you don't have one. Your `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/` and `tasks/` stay as they are, and it works next to the other kits.
+This writes to `.agents/skills/` and `.agents/kits/research-kit/`, and creates `MANUSCRIPT_MAP.md` if you don't have one. The version of the installed skills is in `.agents/kits/research-kit/VERSION`. Your `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/` and `tasks/` stay as they are, and it works next to the other kits.
 
 - **No hooks run.** Nothing blocks a made-up reference or a `\cite` with no `.bib` entry. Each skill tells the agent to do those checks itself; run `citation-audit` and `claim-check` before you submit.
 - **Renamed:** `note` and `retro` are `research-note` and `research-retro`, because other kits have skills with those names.

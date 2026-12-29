@@ -9,7 +9,8 @@
 #   skills-only.sh build     OUTDIR            (tests: the tree, before install)
 #
 # Writes .agents/skills/<skill>/ and .agents/kits/research-kit/, plus
-# MANUSCRIPT_MAP.md when the project has none. Nothing else is touched. The
+# MANUSCRIPT_MAP.md when the project has none. The kit folder's VERSION holds the
+# version of the installed skills, the number only. Nothing else is touched. The
 # skills are built from .claude/skills at install time: paths point into
 # .agents/kits/research-kit/, and the frontmatter keeps only name and description.
 #
@@ -19,6 +20,7 @@ export LC_ALL=C
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 KIT=".agents/kits/research-kit"
 MANIFEST="$KIT/manifest"
+VERSION_FILE="$KIT/VERSION"
 MAP="MANUSCRIPT_MAP.md"
 
 # Skill names that another kit also ships. They always get the prefix, so the
@@ -193,8 +195,22 @@ is_skipped() {  # is_skipped PATH: its skill folder is somebody else's
 }
 keep_entry() { [ "$1" = "-" ] || printf '%s  %s\n' "$1" "$2" >> "$WORK/list"; }  # keep_entry SHA PATH
 
+write_version() {  # write_version NUMBER RECORDED CURRENT; adds to $written
+  local new
+  printf '%s\n' "$1" > "$WORK/new/$VERSION_FILE"
+  new=$(printf '%s\n' "$VERSION_FILE" | sums "$WORK/new" | cut -c1-64)
+  if [ "$3" = "$new" ] && ! through_symlink "$VERSION_FILE"; then keep_entry "$new" "$VERSION_FILE"; return 0; fi
+  if { [ -e "$TARGET/$VERSION_FILE" ] || [ -L "$TARGET/$VERSION_FILE" ]; } && ! untouched "$VERSION_FILE" "$2" "$3"; then
+    warn "  kept     $VERSION_FILE (you changed it)"
+    keep_entry "$2" "$VERSION_FILE"; return 0
+  fi
+  written=$((written + 1)); keep_entry "$new" "$VERSION_FILE"
+  if [ "$DRYRUN" = "1" ]; then say "  would write  $VERSION_FILE"; return 0; fi
+  cp "$WORK/new/$VERSION_FILE" "$TARGET/$VERSION_FILE"
+}
+
 install_skills() {
-  local version installed rel top new was cur written=0 outdated=0
+  local version installed rel top new was cur written=0 outdated=0 number_was="-" number_cur="-"
   version=$(sed 's/#.*//; s/[[:space:]]*$//' "$SRC/VERSION" | head -1)
   check_folders
   if [ ! -f "$TARGET/$MANIFEST" ] && [ -n "$(ls -A "$TARGET/$KIT" 2>/dev/null)" ]; then
@@ -205,6 +221,7 @@ install_skills() {
 
   make_work
   mkdir "$WORK/new"; build "$WORK/new"
+  printf '%s\n' "$version" > "$WORK/new/$VERSION_FILE"
   : > "$WORK/list"
 
   say ""
@@ -241,6 +258,8 @@ install_skills() {
   fi
 
   while IFS=$'\t' read -r rel new was cur; do
+    # Which number is right depends on the other files, so it comes last.
+    if [ "$rel" = "$VERSION_FILE" ]; then number_was="$was"; number_cur="$cur"; continue; fi
     is_skipped "$rel" && continue
     if [ -e "$TARGET/$rel" ] || [ -L "$TARGET/$rel" ]; then
       # The map is the user's from the moment it exists.
@@ -284,6 +303,11 @@ install_skills() {
   done < "$WORK/plan"
 
   [ "$outdated" -gt 0 ] && version="${installed:-$version}"
+  if [ "$outdated" -gt 0 ] && [ -z "$installed" ]; then
+    keep_entry "$number_was" "$VERSION_FILE"  # older skills of an unknown version: don't guess
+  else
+    write_version "$version" "$number_was" "$number_cur"
+  fi
   if [ "$DRYRUN" = "0" ]; then
     { echo "# research-kit $version"; sort -k2 "$WORK/list"; } > "$WORK/manifest"
     cmp -s "$WORK/manifest" "$TARGET/$MANIFEST" || cp "$WORK/manifest" "$TARGET/$MANIFEST"
