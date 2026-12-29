@@ -1,9 +1,28 @@
 # Changelog
 
-All notable changes to Claude Research Kit will be documented in this file.
+All notable changes to Agentic Research Kit will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.8](https://github.com/tansuasici/agentic-research-kit/compare/v0.1.7...v0.1.8) (2026-12-29)
+
+The first version under the new name. The npm package is now `@tansuasici/agentic-research-kit`; the short command `crk` and the plugin name `research-kit` stay the same.
+
+
+### Features
+
+* rename the kit from Claude Research Kit to Agentic Research Kit ([#22](https://github.com/tansuasici/agentic-research-kit/issues/22)) ([4f6aabb](https://github.com/tansuasici/agentic-research-kit/commit/4f6aabbc0458d1c9335a9a610e06fb9d484401b4))
+* **install:** add `--skills-only` for agents other than Claude Code ([#22](https://github.com/tansuasici/agentic-research-kit/issues/22)) ([4f6aabb](https://github.com/tansuasici/agentic-research-kit/commit/4f6aabbc0458d1c9335a9a610e06fb9d484401b4))
+
+
+### Bug Fixes
+
+* **hooks:** keep blocking when the command or file is very long, or when no temp file can be written ([#22](https://github.com/tansuasici/agentic-research-kit/issues/22)) ([4f6aabb](https://github.com/tansuasici/agentic-research-kit/commit/4f6aabbc0458d1c9335a9a610e06fb9d484401b4))
+* **hooks:** send messages where Claude can read them ([#22](https://github.com/tansuasici/agentic-research-kit/issues/22)) ([4f6aabb](https://github.com/tansuasici/agentic-research-kit/commit/4f6aabbc0458d1c9335a9a610e06fb9d484401b4))
+* **install:** keep the user's own files on `--upgrade` and `--force` ([#22](https://github.com/tansuasici/agentic-research-kit/issues/22)) ([4f6aabb](https://github.com/tansuasici/agentic-research-kit/commit/4f6aabbc0458d1c9335a9a610e06fb9d484401b4))
+* **uninstall:** remove only files the kit installed, including those from 0.1.7 and older ([#22](https://github.com/tansuasici/agentic-research-kit/issues/22)) ([4f6aabb](https://github.com/tansuasici/agentic-research-kit/commit/4f6aabbc0458d1c9335a9a610e06fb9d484401b4))
+* **unicode-scan:** work where `file` isn't installed ([#23](https://github.com/tansuasici/agentic-research-kit/issues/23)) ([ebe3be2](https://github.com/tansuasici/agentic-research-kit/commit/ebe3be255b9e3a5eced4434522f1567d554187c8))
 
 ## [0.1.7](https://github.com/tansuasici/claude-research-kit/compare/v0.1.6...v0.1.7) (2026-11-24)
 
