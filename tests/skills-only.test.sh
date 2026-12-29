@@ -97,6 +97,14 @@ uncrk "$P" >/dev/null 2>&1; check "uninstall follows .. out of the project" test
 P=$(new link); mkdir "$TMP/elsewhere"; ln -s "$TMP/elsewhere" "$P/.agents"
 refute "installs through a symlinked .agents" crk "$P"
 [ -z "$(ls -A "$TMP/elsewhere")" ] && ok || bad "wrote through a symlink"
+for l in .agents .agents/skills .agents/kits; do
+  P=$(new "claude-link-${l##*/}"); mkdir -p "$P/.claude/skills/mine"; echo mine > "$P/.claude/skills/mine/SKILL.md"
+  if [ "$l" = .agents ]; then ln -s .claude "$P/.agents"; else mkdir "$P/.agents"; ln -s ../.claude/skills "$P/$l"; fi
+  snap "$P" > "$TMP/before"
+  crk "$P" >"$TMP/out" 2>&1; [ $? -eq 2 ] && ok || bad "$l linked into .claude: exit code isn't 2"
+  check "$l linked into .claude: no reason given" grep -q "$l is a symlink" "$TMP/out"
+  snap "$P" > "$TMP/after"; check "$l linked into .claude: changed something" cmp "$TMP/before" "$TMP/after"
+done
 P=$(new nomanifest); mkdir -p "$P/$KIT"; echo x > "$P/$KIT/x"
 refute "installs over a kit folder without a manifest" crk "$P"
 refute "installs into the kit itself" crk "$KIT_ROOT"
