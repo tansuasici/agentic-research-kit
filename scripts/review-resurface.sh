@@ -61,7 +61,7 @@ QUERY_LOWER=$(printf '%s' "$QUERY" | tr '[:upper:]' '[:lower:]')
 MATCHED=""
 while IFS= read -r topic; do
   [ -z "$topic" ] && continue
-  printf '%s' "$QUERY_LOWER" | grep -q -- "$topic" && MATCHED="${MATCHED}${topic}"$'\n'
+  grep -q -- "$topic" <<< "$QUERY_LOWER" && MATCHED="${MATCHED}${topic}"$'\n'
 done <<<"$VOCAB"
 MATCHED=$(printf '%s' "$MATCHED" | grep -v '^$' || true)
 
@@ -81,7 +81,7 @@ while IFS= read -r f; do
   applies_clean=" $(printf '%s' "$applies_to" | tr -d "[]\"'" | tr ',' ' ') "
   score=0
   for topic in $TOPICS_LIST; do
-    printf '%s' "$applies_clean" | grep -wq -- "$topic" && score=$((score+3))
+    grep -wq -- "$topic" <<< "$applies_clean" && score=$((score+3))
   done
   [ "$top_rule" = "true" ] && score=$((score+1))
   [ "$score" -gt 0 ] && SCORED="${SCORED}${score}"$'\t'"${f}"$'\t'"${applies_to}"$'\t'"${date}"$'\t'"${title}"$'\n'

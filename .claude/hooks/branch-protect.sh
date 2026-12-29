@@ -43,12 +43,9 @@ GIT_PUSH='git\s+(-c\s+\S+\s+)*push'
 # the patterns ran from `git push` to the end of the line and took the later
 # `main` for a push target. (`2>&1` splits too; harmless, the push arguments
 # stay in the left-hand segment.)
-SEGMENTS="$COMMAND"
-SEGMENTS="${SEGMENTS//&&/$'\n'}"
-SEGMENTS="${SEGMENTS//||/$'\n'}"
-SEGMENTS="${SEGMENTS//;/$'\n'}"
-SEGMENTS="${SEGMENTS//|/$'\n'}"
-SEGMENTS="${SEGMENTS//&/$'\n'}"
+# One tr and one grep for the whole command: a process per segment takes
+# seconds on a long one, and a hook that times out checks nothing.
+PUSHES=$(tr ';|&' '\n\n\n' <<< "$COMMAND" | grep -oE "${GIT_PUSH}(\s.*)?$") || PUSHES=""
 
 block_protected() {
   bump_branch_block
@@ -68,9 +65,9 @@ check_push() {
 
   # Force push: always block, regardless of branch. Allow --force-with-lease
   # (only overwrites if the remote matches expectations).
-  if echo "$PUSH" | grep -qE -- "--force-with-lease"; then
+  if grep -qE -- "--force-with-lease" <<< "$PUSH"; then
     :
-  elif echo "$PUSH" | grep -qE -- "\s--force\b|\s-f\b"; then
+  elif grep -qE -- "\s--force\b|\s-f\b" <<< "$PUSH"; then
     bump_branch_block
     {
       echo "BLOCKED: Force push detected"
@@ -89,16 +86,16 @@ check_push() {
   #   2. a refspec whose DESTINATION is protected: HEAD:main | local:master |
   #      main:main. `git push origin main:feature` is allowed — that pushes
   #      local main to a feature branch, not to remote main.
-  if echo "$PUSH" | grep -qE "^${GIT_PUSH}\s+(\S+\s+)*(main|master)(\s|$)" \
-    || echo "$PUSH" | grep -qE ":(main|master)(\s|$)"; then
+  if grep -qE "^${GIT_PUSH}\s+(\S+\s+)*(main|master)(\s|$)" <<< "$PUSH" \
+    || grep -qE ":(main|master)(\s|$)" <<< "$PUSH"; then
     block_protected "Direct push to main/master branch"
   fi
 
   # `git push <remote> HEAD`, or a bare `git push [-u] [origin]`, while on
   # main/master resolves to the protected branch.
   local ON_HEAD="" BARE="" CURRENT_BRANCH=""
-  if echo "$PUSH" | grep -qE "^${GIT_PUSH}\s+\S+\s+HEAD\b"; then ON_HEAD=1; fi
-  if echo "$PUSH" | grep -qE "^${GIT_PUSH}(\s+(-u|--set-upstream))?(\s+origin)?\s*$"; then BARE=1; fi
+  if grep -qE "^${GIT_PUSH}\s+\S+\s+HEAD\b"; then ON_HEAD=1; fi <<< "$PUSH"
+  if grep -qE "^${GIT_PUSH}(\s+(-u|--set-upstream))?(\s+origin)?\s*$"; then BARE=1; fi <<< "$PUSH"
   [ -z "$ON_HEAD" ] && [ -z "$BARE" ] && return 0
 
   CURRENT_BRANCH=$(git branch --show-current 2>/dev/null) || CURRENT_BRANCH=""
@@ -111,10 +108,8 @@ check_push() {
   return 0
 }
 
-while IFS= read -r SEGMENT; do
-  PUSH_PART=$(echo "$SEGMENT" | grep -oE "${GIT_PUSH}(\s.*)?$" | head -n 1) || PUSH_PART=""
-  [ -z "$PUSH_PART" ] && continue
-  check_push "$PUSH_PART"
-done <<< "$SEGMENTS"
+while IFS= read -r PUSH; do
+  [ -z "$PUSH" ] || check_push "$PUSH"
+done <<< "$PUSHES"
 
 exit 0

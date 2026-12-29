@@ -62,7 +62,7 @@ case "$FILE_PATH" in
 esac
 
 # Per-file escape hatch (mirrors unicode-scan's kit-allow-unicode).
-if head -5 "$FILE_PATH" | grep -q "kit-allow-ai-tell" 2>/dev/null; then
+if grep -q "kit-allow-ai-tell" <<< "$(head -5 "$FILE_PATH" 2>/dev/null)"; then
   exit 0
 fi
 

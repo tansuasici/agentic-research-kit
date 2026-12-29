@@ -44,6 +44,7 @@ run "Manifest is fresh"        ./scripts/sync-manifest.sh --check
 run "Plugin layer matches"     ./scripts/check-plugin-layer.sh
 run "Installation health"      ./scripts/doctor.sh
 run "Hook bench"               ./scripts/run-bench.sh
+run "Hooks on long input"      bash tests/long-input.test.sh
 if [ "$QUICK" -eq 0 ]; then
   run "Install round-trip"     ./scripts/test-install.sh
   run "Install over other kit" bash tests/install-other-kit.test.sh

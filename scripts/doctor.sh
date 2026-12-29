@@ -82,7 +82,7 @@ echo "  MANUSCRIPT_MAP"
 echo "  --------------"
 if [ -f MANUSCRIPT_MAP.md ]; then
   THESIS=$(awk '/^## Thesis/{f=1;next} f && /^## /{exit} f && NF && $0 !~ /^>/ {print; exit}' MANUSCRIPT_MAP.md 2>/dev/null || true)
-  if [ -z "$THESIS" ] || printf '%s' "$THESIS" | grep -q '<'; then
+  if [ -z "$THESIS" ] || grep -q '<' <<< "$THESIS"; then
     note "MANUSCRIPT_MAP.md Thesis is still a placeholder — fill it in (the agent reads it first)"
   else
     ok "MANUSCRIPT_MAP.md Thesis is filled in"

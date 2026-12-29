@@ -12,6 +12,10 @@
 #   FILE_PATH=$(parse_json_field "file_path")
 #
 
+# In a hook, match text with: grep -q PATTERN <<< "$TEXT"
+# Not with a pipe into grep -q or head: they stop at the first match, the writer
+# dies of SIGPIPE on long text, and under pipefail the match reads as "no match".
+
 # Requires INPUT to be set by the calling script
 : "${INPUT:?json-parse.sh: INPUT variable must be set before sourcing}"
 

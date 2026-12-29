@@ -19,6 +19,8 @@ jobs:
         run: chmod +x .claude/hooks/*.sh scripts/*.sh
       - name: Run ResearchKitBench
         run: ./scripts/run-bench.sh
+      - name: Hooks on long input
+        run: bash tests/long-input.test.sh
 
   doctor:
     name: Installation health check
