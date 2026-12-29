@@ -68,14 +68,18 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # old-name.test.sh installs the v0.1.7 tag
       - name: Make scripts executable
         run: chmod +x .claude/hooks/*.sh scripts/*.sh install.sh uninstall.sh
       - name: Smoke-test install lifecycle
         run: ./scripts/test-install.sh
-      - name: Refuse a folder holding another Claude kit
+      - name: Refuse a folder holding another Agentic kit
         run: bash tests/install-other-kit.test.sh
       - name: Upgrade backs up files that are not the kit's
         run: bash tests/upgrade-ownership.test.sh
+      - name: Upgrade and uninstall an install from the old name
+        run: bash tests/old-name.test.sh
       - name: Uninstall keeps files that are not the kit's
         run: bash tests/uninstall-ownership.test.sh
       - name: Skills-only install

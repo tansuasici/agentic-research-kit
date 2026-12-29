@@ -87,7 +87,7 @@ bench/scenarios/prompt-router.json
 bench/scenarios/protect-sources.json
 bench/scenarios/session-and-reused.json
 bench/scenarios/stop-gate.json
-bin/claude-research-kit.js
+bin/agentic-research-kit.js
 hooks/hooks.json
 install.sh
 package.json

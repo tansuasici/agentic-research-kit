@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# doctor.sh — ClaudeResearchKit installation health check
+# doctor.sh — Agentic Research Kit installation health check
 #
 # Verifies the kit is correctly installed: required files present, hooks
 # executable and wired in settings.json, MANUSCRIPT_MAP filled in, bench runnable.
@@ -21,7 +21,7 @@ note() { printf "  ${Y}!${N} %s\n" "$1"; warn=$((warn+1)); }
 info() { printf "  ${B}—${N} %s\n" "$1"; }
 
 echo ""
-echo "ClaudeResearchKit Doctor"
+echo "Agentic Research Kit Doctor"
 echo "========================"
 
 echo ""

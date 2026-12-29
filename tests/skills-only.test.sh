@@ -136,9 +136,9 @@ fi
 if command -v node >/dev/null 2>&1; then
   echo "CLI"
   P=$(new cli)
-  (cd "$P" && node "$KIT_ROOT/bin/claude-research-kit.js" init --skills-only) >/dev/null 2>&1
+  (cd "$P" && node "$KIT_ROOT/bin/agentic-research-kit.js" init --skills-only) >/dev/null 2>&1
   check "crk init --skills-only doesn't install" test -f "$P/.agents/skills/outline/SKILL.md"
-  (cd "$P" && node "$KIT_ROOT/bin/claude-research-kit.js" uninstall --skills-only --force) >/dev/null 2>&1
+  (cd "$P" && node "$KIT_ROOT/bin/agentic-research-kit.js" uninstall --skills-only --force) >/dev/null 2>&1
   [ -z "$(ls -A "$P")" ] && ok || bad "crk uninstall --skills-only leaves files"
 fi
 
@@ -151,7 +151,7 @@ refute "overwrites an AGENTS.md it didn't generate" conv
 refute "writes other targets before stopping" test -e "$P/CONVENTIONS.md"
 check "a free target is refused" conv aider
 check "--force is refused" conv agents-md --force
-check "--force doesn't replace" grep -q ClaudeResearchKit "$P/AGENTS.md"
+check "--force doesn't replace" grep -q "Agentic Research Kit" "$P/AGENTS.md"
 check "refuses to update its own output" conv
 
 echo ""

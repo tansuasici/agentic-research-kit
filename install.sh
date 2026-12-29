@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# install.sh — ClaudeResearchKit installer
+# install.sh — Agentic Research Kit installer
 #
 # Copies the kit into a manuscript project. Run from inside a kit checkout:
 #
@@ -40,7 +40,7 @@ done
 if [ "$SRC" = "$TARGET" ]; then
   echo "install: refusing to install the kit into itself ($SRC)." >&2
   echo "Run this from your manuscript project, pointing at a kit checkout:" >&2
-  echo "  bash /path/to/claude-research-kit/install.sh \"\$PWD\"" >&2
+  echo "  bash /path/to/agentic-research-kit/install.sh \"\$PWD\"" >&2
   exit 2
 fi
 
@@ -52,7 +52,7 @@ if [ "$SKILLS_ONLY" = "1" ]; then
   exec bash "$SRC/scripts/skills-only.sh" install "$TARGET" "$UPGRADE" "$DRYRUN"
 fi
 
-# Another Claude kit here uses the same CLAUDE.md and hook names. The map alone
+# Another Agentic kit here uses the same CLAUDE.md and hook names. The map alone
 # isn't enough to refuse: a repo can have its own DESIGN_MAP.md and no kit. So
 # each kit is two files only it ships; session-start.sh won't do, because this
 # kit installs one too. The Code Kit's minimal profile has no CODEBASE_MAP.md,
@@ -60,7 +60,7 @@ fi
 for pair in MARKETING_MAP.md:.claude/hooks/claim-scan.sh DESIGN_MAP.md:.claude/hooks/motion-gate.sh .claude/hooks/secret-scan.sh:.claude/hooks/commit-gate.sh; do
   mark="${pair%%:*}"; hook="${pair#*:}"
   [ -e "$TARGET/$mark" ] && [ -e "$TARGET/$hook" ] || continue
-  echo "install: this folder already has another Claude kit ($mark and $hook). Nothing was changed." >&2
+  echo "install: this folder already has another Agentic kit ($mark and $hook). Nothing was changed." >&2
   echo "Both kits use CLAUDE.md and the same hook names, so one kit's rules and checks would replace the other's, with or without --force." >&2
   echo "Install into a subfolder, and open Claude Code in that subfolder:" >&2
   echo "  bash \"$SRC/install.sh\" \"$TARGET/research\"" >&2
@@ -123,7 +123,7 @@ do_cp() {  # do_cp SRC_REL  (file or dir);  honors --upgrade overlay protection 
 }
 
 say ""
-say "ClaudeResearchKit → $TARGET"
+say "Agentic Research Kit → $TARGET"
 say "  source: $SRC"
 [ "$DRYRUN" = "1" ] && say "  (dry run — no changes)"
 say ""

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# uninstall.sh — remove ClaudeResearchKit from a manuscript project
+# uninstall.sh — remove Agentic Research Kit from a manuscript project
 #
 # Removes a file only while it is still what the kit installed. Your own files,
 # and kit files you edited, are kept and listed.
@@ -43,13 +43,13 @@ if [ -f "$TARGET/.agents/kits/research-kit/manifest" ] && [ ! -e "$TARGET/.claud
   exit 2
 fi
 
-# Another Claude kit uses the same paths for its hooks, agents and skills.
+# Another Agentic kit uses the same paths for its hooks, agents and skills.
 # Removing them here could switch that kit's checks off.
 # Each kit is two files only it ships, as in install.sh.
 for pair in MARKETING_MAP.md:.claude/hooks/claim-scan.sh DESIGN_MAP.md:.claude/hooks/motion-gate.sh .claude/hooks/secret-scan.sh:.claude/hooks/commit-gate.sh; do
   mark="${pair%%:*}"; hook="${pair#*:}"
   [ -e "$TARGET/$mark" ] && [ -e "$TARGET/$hook" ] || continue
-  echo "uninstall: this folder also has another Claude kit ($mark and $hook). Nothing was removed." >&2
+  echo "uninstall: this folder also has another Agentic kit ($mark and $hook). Nothing was removed." >&2
   echo "Both kits use CLAUDE.md and the same hook folders, so this would delete that kit's rules and hooks too." >&2
   echo "To remove this kit and keep the other: move $mark out of the folder, rerun this with --keep-project --keep-reviews, put $mark back (make its folder again if this removed it), then rerun the other kit's install.sh with --force (the Code kit's with --upgrade) to restore its files." >&2
   exit 2
@@ -72,7 +72,7 @@ to_remove=( "${KIT_MANAGED[@]}" )
 [ "$KEEP_REVIEWS" = "0" ] && to_remove+=( "${REVIEWS[@]}" )
 
 echo ""
-echo "ClaudeResearchKit uninstall → $TARGET"
+echo "Agentic Research Kit uninstall → $TARGET"
 [ "$DRYRUN" = "1" ] && echo "  (dry run)"
 echo ""
 SRC="$(cd "$(dirname "$0")" && pwd)"

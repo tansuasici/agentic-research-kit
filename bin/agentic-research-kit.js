@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 //
-// claude-research-kit — npx entry point (crk)
+// agentic-research-kit — npx entry point (crk)
 //
 // Thin Node shim over the shell implementation, so the kit installs and
 // self-checks the same way whether invoked via npx or a git clone.
 //
-//   npx @tansuasici/claude-research-kit init [--upgrade|--gitignore|--dry-run]
-//   npx @tansuasici/claude-research-kit init --skills-only [--upgrade|--dry-run]
-//   npx @tansuasici/claude-research-kit uninstall [--skills-only] [--dry-run]
-//   npx @tansuasici/claude-research-kit doctor
-//   npx @tansuasici/claude-research-kit bench
-//   npx @tansuasici/claude-research-kit --version
+//   npx @tansuasici/agentic-research-kit init [--upgrade|--gitignore|--dry-run]
+//   npx @tansuasici/agentic-research-kit init --skills-only [--upgrade|--dry-run]
+//   npx @tansuasici/agentic-research-kit uninstall [--skills-only] [--dry-run]
+//   npx @tansuasici/agentic-research-kit doctor
+//   npx @tansuasici/agentic-research-kit bench
+//   npx @tansuasici/agentic-research-kit --version
 //
 'use strict';
 
@@ -99,7 +99,7 @@ switch (cmd) {
   case '--help':
   case '-h':
   default:
-    console.log(`claude-research-kit ${version()}
+    console.log(`agentic-research-kit ${version()}
 
 Usage:
   crk init [--upgrade|--gitignore|--dry-run]   Install the kit into the current dir
@@ -111,6 +111,6 @@ Usage:
   crk bench                                      Run ResearchKitBench
   crk --version                                  Print version
 
-Docs: https://github.com/tansuasici/claude-research-kit`);
+Docs: https://github.com/tansuasici/agentic-research-kit`);
     process.exit(cmd && !['--help', '-h'].includes(cmd) ? 2 : 0);
 }

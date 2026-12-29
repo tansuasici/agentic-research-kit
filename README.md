@@ -1,21 +1,21 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Claude Research Kit" width="160">
+  <img src="assets/logo.png" alt="Agentic Research Kit" width="160">
 </p>
 
-<h1 align="center">Claude Research Kit</h1>
+<h1 align="center">Agentic Research Kit</h1>
 
 <p align="center">Drop-in templates that make Claude Code behave like a rigorous co-author instead of an eager intern — for scholarly writing in LaTeX&nbsp;+&nbsp;BibTeX.</p>
 
 <p align="center">
-  <b><a href="https://clauderesearchkit.tansuasici.com">Documentation</a></b> ·
-  <a href="https://www.npmjs.com/package/@tansuasici/claude-research-kit">npm</a> ·
-  <a href="https://github.com/tansuasici/claude-research-kit/releases">Releases</a>
+  <b><a href="https://agenticresearchkit.tansuasici.com">Documentation</a></b> ·
+  <a href="https://www.npmjs.com/package/@tansuasici/agentic-research-kit">npm</a> ·
+  <a href="https://github.com/tansuasici/agentic-research-kit/releases">Releases</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/tansuasici/claude-research-kit/actions"><img src="https://github.com/tansuasici/claude-research-kit/actions/workflows/validate.yml/badge.svg" alt="validate"></a>
+  <a href="https://github.com/tansuasici/agentic-research-kit/actions"><img src="https://github.com/tansuasici/agentic-research-kit/actions/workflows/validate.yml/badge.svg" alt="validate"></a>
   <img src="https://img.shields.io/badge/ResearchKitBench-60%2F60-1a7f4b" alt="bench 60/60">
-  <a href="https://www.npmjs.com/package/@tansuasici/claude-research-kit"><img src="https://img.shields.io/npm/v/@tansuasici/claude-research-kit?color=4f2fd7" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@tansuasici/agentic-research-kit"><img src="https://img.shields.io/npm/v/@tansuasici/agentic-research-kit?color=4f2fd7" alt="npm version"></a>
   <img src="https://img.shields.io/badge/license-MIT-4f2fd7" alt="MIT">
 </p>
 
@@ -42,7 +42,7 @@ The cardinal rule the whole kit exists to enforce: **every claim traces to a rea
 
 ```bash
 # clone into your manuscript repo
-git clone --depth 1 https://github.com/tansuasici/claude-research-kit.git /tmp/crk
+git clone --depth 1 https://github.com/tansuasici/agentic-research-kit.git /tmp/crk
 cp /tmp/crk/CLAUDE.md /tmp/crk/MANUSCRIPT_MAP.md /tmp/crk/CLAUDE.project.md .
 cp -r /tmp/crk/.claude /tmp/crk/agent_docs /tmp/crk/tasks .
 rm -rf /tmp/crk
@@ -53,21 +53,21 @@ Then **fill in `MANUSCRIPT_MAP.md`** with your thesis, contribution, target venu
 Or with the CLI:
 
 ```bash
-npx @tansuasici/claude-research-kit init      # install into the current dir
-npx @tansuasici/claude-research-kit doctor     # check installation health
-npx @tansuasici/claude-research-kit skills      # list the /skills
-npx @tansuasici/claude-research-kit convert     # export CLAUDE.md → AGENTS.md (+ Cursor/Windsurf/Aider)
-npx @tansuasici/claude-research-kit uninstall   # remove it from the current dir
+npx @tansuasici/agentic-research-kit init      # install into the current dir
+npx @tansuasici/agentic-research-kit doctor     # check installation health
+npx @tansuasici/agentic-research-kit skills      # list the /skills
+npx @tansuasici/agentic-research-kit convert     # export CLAUDE.md → AGENTS.md (+ Cursor/Windsurf/Aider)
+npx @tansuasici/agentic-research-kit uninstall   # remove it from the current dir
 ```
 
 Or as a Claude Code plugin, from the shared `tansuasici` marketplace:
 
 ```
-/plugin marketplace add tansuasici/claude-plugins
+/plugin marketplace add tansuasici/agentic-plugins
 /plugin install research-kit@tansuasici
 ```
 
-> Installed earlier as `claude-research-kit` from the kit's own marketplace? That install keeps updating; to switch, uninstall it and run `/plugin install research-kit@tansuasici`.
+> This kit used to be called Claude Research Kit. If you installed the plugin as `claude-research-kit` from the kit's own marketplace, uninstall it and run the two commands above; under the old name it may stop updating. Projects set up with the old npm package upgrade with `npx @tansuasici/agentic-research-kit init --upgrade`.
 
 `init --upgrade` never replaces a `CLAUDE.md` you wrote yourself. Any other kit file you changed is saved to `.kit-backup/` before it is updated, and listed. `uninstall` removes a file only while it is still what the kit installed. Your own `CLAUDE.md`, and kit files you edited, are kept and listed.
 
@@ -76,7 +76,7 @@ Or as a Claude Code plugin, from the shared `tansuasici` marketplace:
 If your agent reads `.agents/skills/`, install just the skills:
 
 ```bash
-npx @tansuasici/claude-research-kit init --skills-only
+npx @tansuasici/agentic-research-kit init --skills-only
 ```
 
 This writes to `.agents/skills/` and `.agents/kits/research-kit/`, and creates `MANUSCRIPT_MAP.md` if you don't have one. Your `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/` and `tasks/` stay as they are, and it works next to the other kits.
@@ -88,17 +88,17 @@ This writes to `.agents/skills/` and `.agents/kits/research-kit/`, and creates `
 Add `--upgrade` to update and `--dry-run` to see the changes first. A file you edited, or a skill folder that isn't from this kit, is kept and reported. To remove the skills, except files you edited:
 
 ```bash
-npx @tansuasici/claude-research-kit uninstall --skills-only
+npx @tansuasici/agentic-research-kit uninstall --skills-only
 ```
 
-### Next to another Claude kit
+### Next to another Agentic kit
 
 The Marketing, Design and Code kits use the same `CLAUDE.md` and the same hook names, so two full installs can't share a folder (`--skills-only` can). `install.sh` and `uninstall.sh` stop and change nothing when they find one of those kits in the target folder.
 
 Install this kit into a subfolder instead, and open Claude Code in that subfolder:
 
 ```bash
-bash ~/claude-research-kit/install.sh "$PWD/research"
+bash ~/agentic-research-kit/install.sh "$PWD/research"
 cd research && claude
 ```
 
@@ -232,7 +232,7 @@ The manuscript is LaTeX — but its *shareable, read-only* outputs are better as
 ## What's Inside
 
 ```text
-claude-research-kit/
+agentic-research-kit/
   CLAUDE.md                     # Core agent ruleset (kit-managed)
   CLAUDE.project.md             # Project overlay (yours, never overwritten)
   MANUSCRIPT_MAP.md             # The map — thesis, contribution, venue, sections
@@ -263,7 +263,7 @@ claude-research-kit/
 
 **AGENTS.md export** — `scripts/convert.sh` derives a cross-tool [AGENTS.md](AGENTS.md) (and Cursor / Windsurf / Aider configs) from `CLAUDE.md`, the single source of truth. It stops if one of those files exists and wasn't generated by the kit; `--force` replaces it. **Install lifecycle** (`install` → `doctor` → `upgrade` → `uninstall`) and `.kit-manifest` freshness are smoke-tested in CI on ubuntu + macOS.
 
-Docs site is live at **[clauderesearchkit.tansuasici.com](https://clauderesearchkit.tansuasici.com)** (built with Fumadocs + DocSync, in [`claude-research-kit-web`](https://github.com/tansuasici/claude-research-kit-web)). Planned: more field overlays.
+Docs site is live at **[agenticresearchkit.tansuasici.com](https://agenticresearchkit.tansuasici.com)** (built with Fumadocs + DocSync, in [`agentic-research-kit-web`](https://github.com/tansuasici/agentic-research-kit-web)). Planned: more field overlays.
 
 ## Contributing
 

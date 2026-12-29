@@ -49,6 +49,7 @@ if [ "$QUICK" -eq 0 ]; then
   run "Install round-trip"     ./scripts/test-install.sh
   run "Install over other kit" bash tests/install-other-kit.test.sh
   run "Upgrade ownership"      bash tests/upgrade-ownership.test.sh
+  run "From the last release"  bash tests/old-name.test.sh
   run "Uninstall ownership"    bash tests/uninstall-ownership.test.sh
   run "Skills-only install"    bash tests/skills-only.test.sh
 fi
