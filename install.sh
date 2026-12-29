@@ -12,12 +12,14 @@
 #   --gitignore   Add kit files to the target's .gitignore (keep the kit local)
 #   --dry-run     Print what would happen; change nothing
 #   --force       Overwrite without prompting
+#   --skills-only Install only the skills, for Codex, Antigravity and other agents that
+#                 read .agents/skills. Works next to other kits; combine with --upgrade or --dry-run
 #
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 TARGET="$PWD"
-UPGRADE=0; GITIGNORE=0; DRYRUN=0; FORCE=0
+UPGRADE=0; GITIGNORE=0; DRYRUN=0; FORCE=0; SKILLS_ONLY=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -25,6 +27,7 @@ while [ $# -gt 0 ]; do
     --gitignore) GITIGNORE=1; shift ;;
     --dry-run) DRYRUN=1; shift ;;
     --force) FORCE=1; shift ;;
+    --skills-only) SKILLS_ONLY=1; shift ;;
     -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "Unknown flag: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
@@ -36,6 +39,14 @@ if [ "$SRC" = "$TARGET" ]; then
   echo "Run this from your manuscript project, pointing at a kit checkout:" >&2
   echo "  bash /path/to/claude-research-kit/install.sh \"\$PWD\"" >&2
   exit 2
+fi
+
+if [ "$SKILLS_ONLY" = "1" ]; then
+  if [ "$FORCE" = "1" ] || [ "$GITIGNORE" = "1" ]; then
+    echo "install: --skills-only never overwrites your changes and doesn't edit .gitignore, so it can't be combined with --force or --gitignore." >&2
+    exit 2
+  fi
+  exec bash "$SRC/scripts/skills-only.sh" install "$TARGET" "$UPGRADE" "$DRYRUN"
 fi
 
 # Another Claude kit here uses the same CLAUDE.md and hook names. The map alone

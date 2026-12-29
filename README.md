@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/tansuasici/claude-research-kit/actions"><img src="https://github.com/tansuasici/claude-research-kit/actions/workflows/validate.yml/badge.svg" alt="validate"></a>
-  <img src="https://img.shields.io/badge/ResearchKitBench-58%2F58-1a7f4b" alt="bench 58/58">
+  <img src="https://img.shields.io/badge/ResearchKitBench-60%2F60-1a7f4b" alt="bench 60/60">
   <a href="https://www.npmjs.com/package/@tansuasici/claude-research-kit"><img src="https://img.shields.io/npm/v/@tansuasici/claude-research-kit?color=4f2fd7" alt="npm version"></a>
   <img src="https://img.shields.io/badge/license-MIT-4f2fd7" alt="MIT">
 </p>
@@ -57,6 +57,7 @@ npx @tansuasici/claude-research-kit init      # install into the current dir
 npx @tansuasici/claude-research-kit doctor     # check installation health
 npx @tansuasici/claude-research-kit skills      # list the /skills
 npx @tansuasici/claude-research-kit convert     # export CLAUDE.md → AGENTS.md (+ Cursor/Windsurf/Aider)
+npx @tansuasici/claude-research-kit uninstall   # remove it from the current dir
 ```
 
 Or as a Claude Code plugin, from the shared `tansuasici` marketplace:
@@ -68,9 +69,29 @@ Or as a Claude Code plugin, from the shared `tansuasici` marketplace:
 
 > Installed earlier as `claude-research-kit` from the kit's own marketplace? That install keeps updating; to switch, uninstall it and run `/plugin install research-kit@tansuasici`.
 
+### Only the skills, for Codex, Antigravity and other agents
+
+If your agent reads `.agents/skills/`, install just the skills:
+
+```bash
+npx @tansuasici/claude-research-kit init --skills-only
+```
+
+This writes to `.agents/skills/` and `.agents/kits/research-kit/`, and creates `MANUSCRIPT_MAP.md` if you don't have one. Your `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/` and `tasks/` stay as they are, and it works next to the other kits.
+
+- **No hooks run.** Nothing blocks a made-up reference or a `\cite` with no `.bib` entry. Each skill tells the agent to do those checks itself; run `citation-audit` and `claim-check` before you submit.
+- **Renamed:** `note` and `retro` are `research-note` and `research-retro`, because other kits have skills with those names.
+- **Left out:** `scorecard`, which reads a log that only the hooks write.
+
+Add `--upgrade` to update and `--dry-run` to see the changes first. A file you edited, or a skill folder that isn't from this kit, is kept and reported. To remove the skills, except files you edited:
+
+```bash
+npx @tansuasici/claude-research-kit uninstall --skills-only
+```
+
 ### Next to another Claude kit
 
-The Marketing, Design and Code kits use the same `CLAUDE.md` and the same hook names, so two kits can't share a folder. `install.sh` and `uninstall.sh` stop and change nothing when they find one of those kits in the target folder.
+The Marketing, Design and Code kits use the same `CLAUDE.md` and the same hook names, so two full installs can't share a folder (`--skills-only` can). `install.sh` and `uninstall.sh` stop and change nothing when they find one of those kits in the target folder.
 
 Install this kit into a subfolder instead, and open Claude Code in that subfolder:
 
@@ -127,7 +148,7 @@ Hooks are shell scripts that run automatically — unlike CLAUDE.md rules (advis
 
 ### ResearchKitBench — the hooks are tested
 
-The hooks aren't documentation, they're a contract. The kit ships [`bench/`](bench/README.md): a reproducible eval harness with **58 deterministic scenarios** (no LLM, no network) covering every blocking hook, plus regressions (a `\cite` inside a TeX comment must not count; honest `[CITE]` prose placeholders must not be blocked). Run it with `./scripts/run-bench.sh`; CI runs it on every PR (ubuntu + macOS).
+The hooks aren't documentation, they're a contract. The kit ships [`bench/`](bench/README.md): a reproducible eval harness with **60 deterministic scenarios** (no LLM, no network) covering every blocking hook, plus regressions (a `\cite` inside a TeX comment must not count; honest `[CITE]` prose placeholders must not be blocked). Run it with `./scripts/run-bench.sh`; CI runs it on every PR (ubuntu + macOS).
 
 ```text
 ResearchKitBench
@@ -137,7 +158,7 @@ ResearchKitBench
   s14-protect-sources-blocks-sources-dir           PASS
   ...                                              PASS
 ========================================
-  58/58 PASS  0 FAIL
+  60/60 PASS  0 FAIL
 ```
 
 ## Agents
@@ -223,7 +244,7 @@ claude-research-kit/
     agents/                     # peer-reviewer, integrity-reviewer, fact-checker, outline-planner
     hooks/                      # 10 deterministic hooks (+ lib/ shared helpers)
     skills/                     # claim-check, citation-audit, peer-review, outline, journal-fit, response-to-reviewers
-  bench/                        # ResearchKitBench — 58 scenarios
+  bench/                        # ResearchKitBench — 60 scenarios
   scripts/                      # run-bench.sh, doctor.sh
 ```
 
@@ -236,9 +257,9 @@ claude-research-kit/
 
 ## Status & Roadmap
 
-**Current.** The deterministic spine — **15 hooks**, verified by **58 CI scenarios** ([ResearchKitBench](bench/README.md)) — plus the CLAUDE.md ruleset, **5 agents**, **23 skills** (incl. 2 orchestrators), 8 agent_docs, **4 field overlays** (ai-ml, life/social sciences, medicine), and the **Literature Vault** module.
+**Current.** The deterministic spine — **15 hooks**, verified by **60 CI scenarios** ([ResearchKitBench](bench/README.md)) — plus the CLAUDE.md ruleset, **5 agents**, **23 skills** (incl. 2 orchestrators), 8 agent_docs, **4 field overlays** (ai-ml, life/social sciences, medicine), and the **Literature Vault** module.
 
-**AGENTS.md export** — `scripts/convert.sh` derives a cross-tool [AGENTS.md](AGENTS.md) (and Cursor / Windsurf / Aider configs) from `CLAUDE.md`, the single source of truth. **Install lifecycle** (`install` → `doctor` → `upgrade` → `uninstall`) and `.kit-manifest` freshness are smoke-tested in CI on ubuntu + macOS.
+**AGENTS.md export** — `scripts/convert.sh` derives a cross-tool [AGENTS.md](AGENTS.md) (and Cursor / Windsurf / Aider configs) from `CLAUDE.md`, the single source of truth. It stops if one of those files exists and wasn't generated by the kit; `--force` replaces it. **Install lifecycle** (`install` → `doctor` → `upgrade` → `uninstall`) and `.kit-manifest` freshness are smoke-tested in CI on ubuntu + macOS.
 
 Docs site is live at **[clauderesearchkit.tansuasici.com](https://clauderesearchkit.tansuasici.com)** (built with Fumadocs + DocSync, in [`claude-research-kit-web`](https://github.com/tansuasici/claude-research-kit-web)). Planned: more field overlays.
 

@@ -38,7 +38,7 @@ Scope it: `/manuscript-cycle introduction` works one section; `/manuscript-cycle
 7. Write the smallest passage that makes each point, matching the manuscript's voice (`STYLE.md`). Every non-trivial claim carries a real `\cite`; unknowns get `[CITE]` / `[VALUE — verify]` — never a fabrication.
 
 ### Phase 4 — Verify (the hard gate)
-8. The hooks run on each edit. Before proceeding, confirm:
+8. The hooks run on each edit. Before proceeding, confirm (where no hooks run, get the first two from **`/citation-audit`** and a clean compile; a missing verdict file is not a pass):
    - **citation-gate** passed (no dangling `\cite`/`\ref`) — `.hook-state/last_quality_gate.json`.
    - **compile-gate** clean if a `.log` exists.
    - Run **`/claim-check`** on the draft: every claim cited / author's-own / common-knowledge; verbs calibrated to the evidence.

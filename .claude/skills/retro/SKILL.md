@@ -41,7 +41,7 @@ Scope the window with an argument: `/retro` defaults to the last 7 days; `/retro
 9. For the current writing focus, **`/review-resurface "<what you are working on>"`** can pull the dormant reviewer notes whose `applies_to` matches — pointers to the specific rules most likely to bite the work ahead, without loading every review body.
 
 ### Phase 3 — What was learned
-10. Read the `## Journal` blocks that `journal-fold.sh` folded into the window's `tasks/handoff-*.md` files — the `[finding]` and `[decision]` lines journaled with `/note` during those sessions. These are the session-level discoveries (a source's real scope, a notation decision, a compile gotcha). Surface the ones that generalize beyond their session.
+10. Read the `## Journal` blocks that `journal-fold.sh` folded into the window's `tasks/handoff-*.md` files — the `[finding]` and `[decision]` lines journaled with `/note` during those sessions. These are the session-level discoveries (a source's real scope, a notation decision, a compile gotcha). If no hook ran to fold them, read `.hook-state/session-journal.md` as well. Surface the ones that generalize beyond their session.
 11. A finding that recurs, or that cost real effort, is a candidate to **encode**: into `STYLE.md`, into `MANUSCRIPT_MAP.md → Claims that need extra care`, or as a fresh `tasks/reviews/` note. Learning that stays in a handoff is forgotten by the session after next — promote it.
 
 ### Phase 4 — What is still open

@@ -82,6 +82,7 @@ bench/scenarios/branch-protect.json
 bench/scenarios/citation-gate.json
 bench/scenarios/e3-hooks.json
 bench/scenarios/e8-memory.json
+bench/scenarios/message-channels.json
 bench/scenarios/prompt-router.json
 bench/scenarios/protect-sources.json
 bench/scenarios/session-and-reused.json
@@ -96,6 +97,7 @@ scripts/doctor.sh
 scripts/note.sh
 scripts/review-resurface.sh
 scripts/run-bench.sh
+scripts/skills-only.sh
 scripts/sync-manifest.sh
 scripts/test-install.sh
 scripts/validate.sh

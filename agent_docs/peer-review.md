@@ -7,7 +7,7 @@ task the prompt-router flags as `[Reviewer response]`, and whenever you handle a
 referee report.
 
 The kit ships a `peer-reviewer` sub-agent (`.claude/agents/peer-reviewer.md`,
-Reasoner/Opus). This doc is how *you* drive it and what to do with its output.
+most capable model). This doc is how *you* drive it and what to do with its output.
 
 ---
 

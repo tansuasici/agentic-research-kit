@@ -6,6 +6,8 @@
 // self-checks the same way whether invoked via npx or a git clone.
 //
 //   npx @tansuasici/claude-research-kit init [--upgrade|--gitignore|--dry-run]
+//   npx @tansuasici/claude-research-kit init --skills-only [--upgrade|--dry-run]
+//   npx @tansuasici/claude-research-kit uninstall [--skills-only] [--dry-run]
 //   npx @tansuasici/claude-research-kit doctor
 //   npx @tansuasici/claude-research-kit bench
 //   npx @tansuasici/claude-research-kit --version
@@ -71,6 +73,9 @@ switch (cmd) {
     // Install into the caller's current directory.
     run('install.sh', [process.cwd(), ...rest]);
     break;
+  case 'uninstall':
+    run('uninstall.sh', [process.cwd(), ...rest]);
+    break;
   case 'doctor':
     // Health-check the installation in the current directory.
     run('scripts/doctor.sh', [process.cwd()]);
@@ -98,9 +103,11 @@ switch (cmd) {
 
 Usage:
   crk init [--upgrade|--gitignore|--dry-run]   Install the kit into the current dir
+  crk init --skills-only [--upgrade|--dry-run]  Only the skills, for Codex, Antigravity and others
+  crk uninstall [--skills-only] [--dry-run]     Remove the kit from the current dir
   crk doctor                                    Check installation health
   crk skills                                    List available /skills
-  crk convert [all|agents-md|cursor|windsurf|aider]   Export CLAUDE.md to other tools
+  crk convert [all|agents-md|cursor|windsurf|aider] [--force]   Export CLAUDE.md to other tools
   crk bench                                      Run ResearchKitBench
   crk --version                                  Print version
 

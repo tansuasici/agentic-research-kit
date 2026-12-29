@@ -9,21 +9,35 @@
 #   --keep-reviews   Preserve tasks/ (reviews, decisions, todo)
 #   --keep-project   Preserve overlay (CLAUDE.project.md, MANUSCRIPT_MAP.md, STYLE.md, agent_docs/field)
 #   --force          Remove without confirmation
+#   --skills-only    Remove what install.sh --skills-only added, except files you changed
 #
 set -euo pipefail
 
-TARGET="$PWD"; DRYRUN=0; KEEP_REVIEWS=0; KEEP_PROJECT=0; FORCE=0
+TARGET="$PWD"; DRYRUN=0; KEEP_REVIEWS=0; KEEP_PROJECT=0; FORCE=0; SKILLS_ONLY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRYRUN=1; shift ;;
     --keep-reviews) KEEP_REVIEWS=1; shift ;;
     --keep-project) KEEP_PROJECT=1; shift ;;
     --force) FORCE=1; shift ;;
+    --skills-only) SKILLS_ONLY=1; shift ;;
     -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "Unknown flag: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
   esac
 done
+
+if [ "$SKILLS_ONLY" = "1" ]; then
+  exec bash "$(cd "$(dirname "$0")" && pwd)/scripts/skills-only.sh" uninstall "$TARGET" "$DRYRUN" "$FORCE"
+fi
+
+# A skills-only project has none of the folders removed below from this kit, so
+# its scripts/ or tasks/ would be the user's own.
+if [ -f "$TARGET/.agents/kits/research-kit/manifest" ] && [ ! -e "$TARGET/.claude/hooks/citation-gate.sh" ]; then
+  echo "uninstall: this folder has only the kit's skills. Nothing was removed." >&2
+  echo "Run this again with --skills-only to remove them." >&2
+  exit 2
+fi
 
 # This removes whole folders, and another Claude kit uses the same ones for its
 # hooks, agents and skills. Removing them here would switch that kit's checks off.

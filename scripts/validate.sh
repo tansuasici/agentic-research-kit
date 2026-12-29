@@ -47,6 +47,7 @@ run "Hook bench"               ./scripts/run-bench.sh
 if [ "$QUICK" -eq 0 ]; then
   run "Install round-trip"     ./scripts/test-install.sh
   run "Install over other kit" bash tests/install-other-kit.test.sh
+  run "Skills-only install"    bash tests/skills-only.test.sh
 fi
 
 echo

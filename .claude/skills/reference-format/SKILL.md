@@ -98,7 +98,7 @@ Then rebuild:
 ## Pairs With
 
 - **`/citation-audit`** — run after the conversion; it re-checks dangling keys, duplicates, malformed DOIs, and `\ref`↔`\label` integrity against the new style. The audit reads the bibliography; this skill re-styles it.
-- **`citation-gate`** (`.claude/hooks/citation-gate.sh`) — fires after every `.tex`/`.bib` edit; confirms every `\cite` still resolves after the style swap. If it fails, a key broke in conversion.
+- **`citation-gate`** (hook) — fires after every `.tex`/`.bib` edit; confirms every `\cite` still resolves after the style swap. If it fails, a key broke in conversion.
 - **`MANUSCRIPT_MAP.md`** — the `Target journal` field is the source of the target style; read it first.
 
 ## Common Rationalizations
