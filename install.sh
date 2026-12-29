@@ -7,13 +7,16 @@
 #   bash install.sh [TARGET_DIR] [flags]
 #
 # Flags:
-#   --upgrade     Update kit-managed files; never overwrite your overlay
+#   --upgrade     Update kit files; never overwrite your overlay
 #                 (CLAUDE.project.md, MANUSCRIPT_MAP.md, STYLE.md, tasks/, agent_docs/field, agent_docs/project)
 #   --gitignore   Add kit files to the target's .gitignore (keep the kit local)
 #   --dry-run     Print what would happen; change nothing
-#   --force       Overwrite without prompting
+#   --force       Replace existing kit files, the overlay included
 #   --skills-only Install only the skills, for Codex, Antigravity and other agents that
 #                 read .agents/skills. Works next to other kits; combine with --upgrade or --dry-run
+#
+# --upgrade and --force keep a CLAUDE.md the kit didn't write. Any other file you
+# may have changed is saved to .kit-backup/ before it is replaced.
 #
 set -euo pipefail
 
@@ -28,7 +31,7 @@ while [ $# -gt 0 ]; do
     --dry-run) DRYRUN=1; shift ;;
     --force) FORCE=1; shift ;;
     --skills-only) SKILLS_ONLY=1; shift ;;
-    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "Unknown flag: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
   esac
@@ -65,26 +68,58 @@ for pair in MARKETING_MAP.md:.claude/hooks/claim-scan.sh DESIGN_MAP.md:.claude/h
 done
 
 say() { printf '%s\n' "$1"; }
-COPIED=$(mktemp); trap 'rm -f "${COPIED:?}"' EXIT
+WORK=$(mktemp -d); trap 'rm -rf "${WORK:?}"' EXIT
+COPIED="$WORK/copied"; : > "$COPIED"; : > "$WORK/backed-up"; : > "$WORK/kept"; : > "$WORK/unchanged"
+RECORD="$TARGET/.claude/research-kit.sha256"
+source "$SRC/scripts/lib/sums.sh"
+# Files that are still exactly what an earlier run wrote: safe to replace.
+if [ -f "$RECORD" ]; then
+  cut -c67- "$RECORD" | sums "$TARGET" | awk 'NR == FNR { was[$0]; next } $0 in was { print substr($0, 67) }' "$RECORD" - > "$WORK/unchanged"
+fi
+
+# Every kit's CLAUDE.md has a "Session Boot" section; only this one has this heading.
+kit_claude_md() { grep -q '^## Source-Grounded Writing (the cardinal rule)' "$1" 2>/dev/null; }
+
+BACKUP_DIR=""
+backup_file() {  # backup_file REL: copy it to .kit-backup/<UTC time>/ before it is replaced
+  echo "$1" >> "$WORK/backed-up"
+  if [ "$DRYRUN" = "1" ]; then return 0; fi
+  if [ -z "$BACKUP_DIR" ]; then
+    local stamp n=1; stamp=".kit-backup/$(date -u +%Y%m%dT%H%M%SZ)"; BACKUP_DIR="$stamp"
+    while [ -e "$TARGET/$BACKUP_DIR" ]; do n=$((n + 1)); BACKUP_DIR="$stamp-$n"; done
+    mkdir -p "$TARGET/$BACKUP_DIR"
+    [ -f "$TARGET/.kit-backup/.gitignore" ] || printf '*\n!.gitignore\n' > "$TARGET/.kit-backup/.gitignore"
+  fi
+  mkdir -p "$(dirname "$TARGET/$BACKUP_DIR/$1")"
+  cp -p "$TARGET/$1" "$TARGET/$BACKUP_DIR/$1"
+}
+
+put_file() {  # put_file REL: copy one file; never lose a version the kit didn't write
+  local rel="$1" to="$TARGET/$1"
+  if [ -L "$to" ]; then echo "$rel (a symlink)" >> "$WORK/kept"; return 0; fi
+  if [ -e "$to" ] && ! cmp -s "$SRC/$rel" "$to"; then
+    if [ "$rel" = "CLAUDE.md" ] && ! kit_claude_md "$to"; then echo "$rel (not the kit's)" >> "$WORK/kept"; return 0; fi
+    grep -qxF -- "$rel" "$WORK/unchanged" || backup_file "$rel"
+  fi
+  if [ "$DRYRUN" = "1" ]; then return 0; fi
+  mkdir -p "$(dirname "$to")"
+  cp "$SRC/$rel" "$to"
+  echo "$rel" >> "$COPIED"
+}
+
 do_cp() {  # do_cp SRC_REL  (file or dir);  honors --upgrade overlay protection + --dry-run
-  local rel="$1" overlay="${2:-0}"
-  local from="$SRC/$rel" to="$TARGET/$rel"
-  [ -e "$from" ] || return 0
-  if [ "$overlay" = "1" ] && [ "$UPGRADE" = "1" ] && [ -e "$to" ]; then
+  local rel="$1" overlay="${2:-0}" f
+  [ -e "$SRC/$rel" ] || return 0
+  if [ "$overlay" = "1" ] && [ "$UPGRADE" = "1" ] && [ -e "$TARGET/$rel" ]; then
     say "  skip (overlay, kept)   $rel"; return 0
   fi
-  if [ -e "$to" ] && [ "$FORCE" = "0" ] && [ "$UPGRADE" = "0" ] && [ "$DRYRUN" = "0" ]; then
+  if [ -e "$TARGET/$rel" ] && [ "$FORCE" = "0" ] && [ "$UPGRADE" = "0" ]; then
     say "  exists (use --force / --upgrade to replace)  $rel"; return 0
   fi
-  if [ "$DRYRUN" = "1" ]; then say "  would copy  $rel"; return 0; fi
-  mkdir -p "$(dirname "$to")"
-  if [ -d "$from" ]; then  # "cp -R from to" would make to/from when to exists
-    mkdir -p "$to"; cp -R "$from/." "$to/"
-  else
-    cp "$from" "$to"
-  fi
-  (cd "$SRC" && find "$rel" -type f) >> "$COPIED"
-  say "  copied  $rel"
+  (cd "$SRC" && find "$rel" -type f ! -name .DS_Store) > "$WORK/files"
+  while IFS= read -r f; do put_file "$f"; done < "$WORK/files"
+  if [ "$rel" = "CLAUDE.md" ] && [ -s "$WORK/kept" ]; then return 0; fi
+  if [ "$DRYRUN" = "1" ]; then say "  would copy  $rel"; else say "  copied  $rel"; fi
 }
 
 say ""
@@ -122,9 +157,7 @@ do_cp "vault" 1
 do_cp "artifacts" 1
 
 # Record what was written, so uninstall.sh can tell the kit's files from yours.
-RECORD="$TARGET/.claude/research-kit.sha256"
 if [ -s "$COPIED" ]; then
-  source "$SRC/scripts/lib/sums.sh"
   NEW=$(sums "$TARGET" < "$COPIED")
   OLD=$(cat "$RECORD" 2>/dev/null || true)
   mkdir -p "$TARGET/.claude"
@@ -147,6 +180,19 @@ if [ "$GITIGNORE" = "1" ] && [ "$DRYRUN" = "0" ]; then
     grep -qxF "$line" "$GI" 2>/dev/null || echo "$line" >> "$GI"
   done
   say "  updated .gitignore"
+fi
+
+if [ -s "$WORK/kept" ]; then
+  say ""; say "Not replaced:"; sed 's/^/  /' "$WORK/kept"
+fi
+if [ -s "$WORK/backed-up" ]; then
+  say ""
+  if [ "$DRYRUN" = "1" ]; then say "Would be replaced, with your copy saved to .kit-backup/ first:"
+  else say "Replaced, because they differ from the kit's copy. Your copies are in $BACKUP_DIR/:"; fi
+  sed 's/^/  /' "$WORK/backed-up"
+fi
+if [ -f "$TARGET/CLAUDE.md" ] && ! kit_claude_md "$TARGET/CLAUDE.md"; then
+  say ""; say "Your own CLAUDE.md is in place, so the kit's rules aren't loaded. To use them, copy the sections you want from the kit's CLAUDE.md."
 fi
 
 say ""
