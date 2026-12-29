@@ -67,7 +67,9 @@ Or as a Claude Code plugin, from the shared `tansuasici` marketplace:
 /plugin install research-kit@tansuasici
 ```
 
-> This kit used to be called Claude Research Kit. If you installed the plugin as `claude-research-kit` from the kit's own marketplace, uninstall it and run the two commands above; under the old name it may stop updating. Projects set up with the old npm package upgrade with `npx @tansuasici/agentic-research-kit init --upgrade`.
+> This kit used to be called Claude Research Kit. If you installed the plugin from the kit's own marketplace, as `claude-research-kit@claude-research-kit`, run `/plugin marketplace update claude-research-kit`: Claude Code moves the install to the new name. The first session after that can start without the kit's hooks, so run `/reload-plugins` once or start a new session. If you see `Plugin claude-research-kit not found`, the same update fixes it.
+>
+> Projects set up with the old npm package upgrade with `npx @tansuasici/agentic-research-kit init --upgrade`.
 
 `init --upgrade` never replaces a `CLAUDE.md` you wrote yourself. Any other kit file you changed is saved to `.kit-backup/` before it is updated, and listed. `uninstall` removes a file only while it is still what the kit installed. Your own `CLAUDE.md`, and kit files you edited, are kept and listed.
 
