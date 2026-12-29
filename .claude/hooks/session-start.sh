@@ -53,11 +53,11 @@ append_line ""
 if [ -f "$ROOT/MANUSCRIPT_MAP.md" ]; then
   append_line "Manuscript map: MANUSCRIPT_MAP.md is present. Read it before drafting."
   THESIS=$(awk '/^## Thesis/{f=1;next} f && /^## /{exit} f && NF && $0 !~ /^>/ {print; exit}' "$ROOT/MANUSCRIPT_MAP.md" 2>/dev/null || true)
-  if [ -n "$THESIS" ] && ! grep -q '<' <<< "$THESIS"; then
+  if [ -n "$THESIS" ] && ! matches "$THESIS" -q '<'; then
     append_line "Thesis → $THESIS"
   fi
   STAGE=$(grep -iE '^\*\*Stage:' "$ROOT/MANUSCRIPT_MAP.md" 2>/dev/null | head -1 | sed 's/^[*]*[Ss]tage:[*]*[[:space:]]*//' || true)
-  [ -n "$STAGE" ] && ! grep -q '<' <<< "$STAGE" && append_line "Stage → $STAGE"
+  [ -n "$STAGE" ] && ! matches "$STAGE" -q '<' && append_line "Stage → $STAGE"
 fi
 # Plugin install: the kit's docs and templates stay in the plugin, not the project.
 if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ ! -d "$ROOT/agent_docs" ]; then

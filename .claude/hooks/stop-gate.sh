@@ -69,13 +69,12 @@ done
 
 if [ "$FAILED" = "1" ]; then
   bump_counter "$STATE_DIR/hook-firings.json" "stop-gate"
-  cat <<EOF >&2
-BLOCKED by stop-gate.sh: the manuscript did not pass verification.
+  # Not a heredoc: that needs a temp file, and without one this would not block.
+  echo "BLOCKED by stop-gate.sh: the manuscript did not pass verification.
 ${DETAILS}
 Every \\cite must resolve in references.bib, every \\ref must have a \\label, and
 the LaTeX log must be free of undefined references and errors. Fix it, or set
-SKIP_QUALITY_GATE=1 if the failure predates and is unrelated to your change.
-EOF
+SKIP_QUALITY_GATE=1 if the failure predates and is unrelated to your change." >&2
   exit 2
 fi
 

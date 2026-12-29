@@ -58,15 +58,15 @@ REASON=""
 # --- Fake-shaped DOI (applies to any file: a fabricated DOI is always bad) ---
 # Real DOIs are 10.<registrant>/<suffix>. These patterns only ever appear in a
 # made-up one. Case-insensitive.
-if grep -qiE '10\.(x{2,}|n{3,}|0{4,}|9{4,}|_{2,}|\?{2,})(/|\b)' <<< "$CONTENT"; then
+if matches "$CONTENT" -qiE '10\.(x{2,}|n{3,}|0{4,}|9{4,}|_{2,}|\?{2,})(/|\b)'; then
   BLOCKED=true
   REASON="Placeholder DOI (10.xxxx / 10.0000 …) — a fabricated-looking identifier"
 fi
-if grep -qiE 'doi[[:space:]=:{"]*(10\.[0-9]+/)?(example|placeholder|your[-_]?doi|todo|fixme|xxxx|tbd)\b' <<< "$CONTENT"; then
+if matches "$CONTENT" -qiE 'doi[[:space:]=:{"]*(10\.[0-9]+/)?(example|placeholder|your[-_]?doi|todo|fixme|xxxx|tbd)\b'; then
   BLOCKED=true
   REASON="Placeholder DOI value (example/placeholder/your-doi/TODO …)"
 fi
-if grep -qiE '(doi\.org/|doi[[:space:]]*=[[:space:]]*\{?)[^[:space:]}"]*example\.com' <<< "$CONTENT"; then
+if matches "$CONTENT" -qiE '(doi\.org/|doi[[:space:]]*=[[:space:]]*\{?)[^[:space:]}"]*example\.com'; then
   BLOCKED=true
   REASON="DOI/URL points at example.com — not a real reference"
 fi
@@ -74,12 +74,12 @@ fi
 # --- Empty REQUIRED .bib field (a stub reference masquerading as real) ---
 case "$FILE_PATH" in
   *.bib)
-    if grep -qiE '(author|editor|title|year|journal|booktitle|publisher)[[:space:]]*=[[:space:]]*\{[[:space:]]*\}' <<< "$CONTENT"; then
+    if matches "$CONTENT" -qiE '(author|editor|title|year|journal|booktitle|publisher)[[:space:]]*=[[:space:]]*\{[[:space:]]*\}'; then
       BLOCKED=true
       REASON="Empty required .bib field (author/title/year/… = {}) — fill it from the source or remove the entry"
     fi
     # Bare TODO/CITE markers inside a .bib field, committed as if real.
-    if grep -qiE '(author|title|year|journal)[[:space:]]*=[[:space:]]*\{[^}]*\b(TODO|FIXME|CITATION NEEDED|TBD|FILL IN)\b' <<< "$CONTENT"; then
+    if matches "$CONTENT" -qiE '(author|title|year|journal)[[:space:]]*=[[:space:]]*\{[^}]*\b(TODO|FIXME|CITATION NEEDED|TBD|FILL IN)\b'; then
       BLOCKED=true
       REASON="Placeholder text inside a required .bib field"
     fi

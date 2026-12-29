@@ -45,7 +45,7 @@ GIT_PUSH='git\s+(-c\s+\S+\s+)*push'
 # stay in the left-hand segment.)
 # One tr and one grep for the whole command: a process per segment takes
 # seconds on a long one, and a hook that times out checks nothing.
-PUSHES=$(tr ';|&' '\n\n\n' <<< "$COMMAND" | grep -oE "${GIT_PUSH}(\s.*)?$") || PUSHES=""
+PUSHES=$(printf '%s\n' "$COMMAND" | tr ';|&' '\n\n\n' | grep -oE "${GIT_PUSH}(\s.*)?$") || PUSHES=""
 
 block_protected() {
   bump_branch_block
@@ -66,8 +66,8 @@ check_pushes() {
 
   # Force push: always block, regardless of branch. Allow --force-with-lease
   # (only overwrites if the remote matches expectations).
-  NO_LEASE=$(grep -vE -- "--force-with-lease" <<< "$PUSH") || NO_LEASE=""
-  if grep -qE -- "\s--force\b|\s-f\b" <<< "$NO_LEASE"; then
+  NO_LEASE=$(printf '%s\n' "$PUSH" | grep -vE -- "--force-with-lease") || NO_LEASE=""
+  if matches "$NO_LEASE" -qE -- "\s--force\b|\s-f\b"; then
     bump_branch_block
     {
       echo "BLOCKED: Force push detected"
@@ -86,16 +86,16 @@ check_pushes() {
   #   2. a refspec whose DESTINATION is protected: HEAD:main | local:master |
   #      main:main. `git push origin main:feature` is allowed — that pushes
   #      local main to a feature branch, not to remote main.
-  if grep -qE "^${GIT_PUSH}\s+(\S+\s+)*(main|master)(\s|$)" <<< "$PUSH" \
-    || grep -qE ":(main|master)(\s|$)" <<< "$PUSH"; then
+  if matches "$PUSH" -qE "^${GIT_PUSH}\s+(\S+\s+)*(main|master)(\s|$)" \
+    || matches "$PUSH" -qE ":(main|master)(\s|$)"; then
     block_protected "Direct push to main/master branch"
   fi
 
   # `git push <remote> HEAD`, or a bare `git push [-u] [origin]`, while on
   # main/master resolves to the protected branch.
   local ON_HEAD="" BARE="" CURRENT_BRANCH=""
-  if grep -qE "^${GIT_PUSH}\s+\S+\s+HEAD\b"; then ON_HEAD=1; fi <<< "$PUSH"
-  if grep -qE "^${GIT_PUSH}(\s+(-u|--set-upstream))?(\s+origin)?\s*$"; then BARE=1; fi <<< "$PUSH"
+  if matches "$PUSH" -qE "^${GIT_PUSH}\s+\S+\s+HEAD\b"; then ON_HEAD=1; fi
+  if matches "$PUSH" -qE "^${GIT_PUSH}(\s+(-u|--set-upstream))?(\s+origin)?\s*$"; then BARE=1; fi
   [ -z "$ON_HEAD" ] && [ -z "$BARE" ] && return 0
 
   CURRENT_BRANCH=$(git branch --show-current 2>/dev/null) || CURRENT_BRANCH=""

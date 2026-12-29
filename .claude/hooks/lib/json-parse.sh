@@ -12,12 +12,16 @@
 #   FILE_PATH=$(parse_json_field "file_path")
 #
 
-# In a hook, match text with: grep -q PATTERN <<< "$TEXT"
-# Not with a pipe into grep -q or head: they stop at the first match, the writer
-# dies of SIGPIPE on long text, and under pipefail the match reads as "no match".
-
-# Requires INPUT to be set by the calling script
-: "${INPUT:?json-parse.sh: INPUT variable must be set before sourcing}"
+# matches TEXT GREP_ARGS... — true when grep finds a match in TEXT. Use this, not
+#   printf TEXT | grep -q   under pipefail: grep stops at the first match, printf
+#                           dies of SIGPIPE on long text, and the match reads as a miss
+#   grep -q <<< TEXT        needs a temp file: when none can be written, grep never
+#                           runs, and that reads as a miss too
+# Either way a blocking hook would let the command through.
+matches() {
+  local text="$1"; shift
+  (set +o pipefail; printf '%s\n' "$text" 2>/dev/null | grep "$@")
+}
 
 # drop_invalid_utf8 — stdin without bytes that are not valid UTF-8, which would make
 # the JSON unreadable. Passes everything through where iconv is missing.

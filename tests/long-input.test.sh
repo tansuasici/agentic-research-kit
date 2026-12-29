@@ -4,6 +4,7 @@
 #
 # "echo TEXT | grep -q" under pipefail reads as "no match" when TEXT is longer
 # than the pipe holds: grep stops at the first match and echo dies of SIGPIPE.
+# A here-string does the same when its temp file can't be written.
 # The commands below are only passed to the hooks as JSON; nothing runs them.
 #
 # Usage: bash tests/long-input.test.sh
@@ -15,6 +16,7 @@ HOOKS="${HOOKS:-$KIT/.claude/hooks}"
 TMP=$(mktemp -d); trap 'rm -rf "${TMP:?}"' EXIT
 export CLAUDE_PROJECT_DIR="$TMP/project"; mkdir -p "$CLAUDE_PROJECT_DIR"
 unset RESEARCH_APPROVED CLAUDE_APPROVED CLAUDE_PLUGIN_ROOT
+HOOK_SHELL=(bash)
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); }
 bad() { FAIL=$((FAIL+1)); echo "  FAIL: $1"; }
@@ -24,7 +26,7 @@ WORDS=$(awk 'BEGIN { for (i = 0; i < 15000; i++) printf "filler%s", (i % 10 == 9
 LINE=$(awk 'BEGIN { for (i = 0; i < 17000; i++) printf "filler " }')
 
 run() {  # run HOOK JSON → exit code in RC, stdout in $TMP/out, stderr in $TMP/err
-  printf '%s' "$2" | bash "$HOOKS/$1" > "$TMP/out" 2> "$TMP/err"; RC=$?
+  printf '%s' "$2" | "${HOOK_SHELL[@]}" "$HOOKS/$1" > "$TMP/out" 2> "$TMP/err"; RC=$?
 }
 want() {  # want CODE HOOK LABEL JSON
   run "$2" "$4"
@@ -102,9 +104,27 @@ for tag in "Claim calibration" Statistics Causation Sourcing "Reviewer response"
   grep -qF "[$tag]" "$TMP/out" && ok || bad "prompt-router misses [$tag] on a long prompt"
 done
 
-echo "no early-exit pipe is left"
-left=$(grep -nE '[^|]\|[[:space:]]*grep -[a-zA-Z]*q' "$HOOKS"/*.sh "$HOOKS"/lib/*.sh "$KIT"/scripts/*.sh || true)
-[ -z "$left" ] && ok || bad "use grep -q ... <<< \"\$TEXT\" instead: $left"
+echo "no temp file can be written"
+if command -v sandbox-exec >/dev/null 2>&1; then
+  HOOK_SHELL=(sandbox-exec -p '(version 1)(allow default)(deny file-write*)(allow file-write* (subpath "/dev"))' /bin/bash)
+  mkdir -p "$CLAUDE_PROJECT_DIR/.hook-state"
+  echo '{"status":"failed"}' > "$CLAUDE_PROJECT_DIR/.hook-state/last_quality_gate.json"
+  want 2 block-dangerous-commands.sh "rm -rf /" "$(bash_json "rm -rf /")"
+  want 2 branch-protect.sh "push to main" "$(bash_json "git push origin main")"
+  want 2 branch-protect.sh "force push" "$(bash_json "git push -f origin feat/x")"
+  entry="author = {}"
+  want 2 block-fabrication.sh "empty author" "$(bib_json "$entry")"
+  want 2 protect-sources.sh "sources/" "{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"$CLAUDE_PROJECT_DIR/sources/a.md\"}}"
+  want 2 stop-gate.sh "failed citation gate" '{"session_id":"t"}'
+  want 0 block-dangerous-commands.sh "ls" "$(bash_json "ls")"
+  HOOK_SHELL=(bash)
+else
+  echo "  (skipped: needs macOS sandbox-exec)"
+fi
+
+echo "matching goes through matches()"
+left=$(grep -nE '[^|]\|[[:space:]]*grep -[a-zA-Z]*q|grep .*<<<' "$HOOKS"/*.sh "$HOOKS"/lib/*.sh | grep -vE ':[0-9]+:#' || true)
+[ -z "$left" ] && ok || bad "use matches from lib/json-parse.sh instead: $left"
 
 echo ""; echo "long-input: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
