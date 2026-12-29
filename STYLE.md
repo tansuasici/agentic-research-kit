@@ -1,7 +1,7 @@
 # STYLE.md
 
 > Optional. The manuscript's voice and formatting source of truth. If present,
-> Claude reads it before drafting and matches it. Delete sections that don't apply.
+> Your agent reads it before drafting and matches it. Delete sections that don't apply.
 
 ## Voice
 - **Language:** <English | Turkish (read `agent_docs/turkish-style.md`) | …>

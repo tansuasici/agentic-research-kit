@@ -1,6 +1,6 @@
 # MANUSCRIPT_MAP.md
 
-> The single most important file in the kit. Claude reads this first, every session.
+> The single most important file in the kit. Your agent reads this first, every session.
 > The more precise it is, the less the agent drifts, overclaims, or invents.
 > Replace every `<...>` placeholder. Delete sections that do not apply.
 
@@ -43,7 +43,7 @@ establish (cite it)? A specialist methods audience ≠ a broad-readership journa
 | Conclusion | `sections/conclusion.tex` | <contribution restated, future work> | 300 w | <not started> |
 
 ## Key sources (the spine of the argument)
-<The handful of references the paper stands on. Claude must never confuse these or
+<The handful of references the paper stands on. The agent must never confuse these or
 misattribute their claims. Cite keys must match references.bib exactly.>
 
 | `.bib` key | What it establishes | Do NOT overclaim it as |

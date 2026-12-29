@@ -1,6 +1,6 @@
 # ARTIFACTS.md — HTML Artifact Conventions
 
-This file configures Claude to produce **HTML artifacts** — not markdown — for the
+This file configures the agent to produce **HTML artifacts** — not markdown — for the
 *read-only, shareable* outputs of research work: response-to-reviewer letters,
 submission checklists, results tables, pre-submission review reports, and
 literature maps. The manuscript itself stays in **LaTeX**; these are the
@@ -36,7 +36,7 @@ Keep **markdown** for: `tasks/todo.md`, `tasks/decisions.md`, `tasks/reviews/`, 
 ```text
 artifacts/
   index.html              # Catalog — links to every artifact, kept current
-  design-system.html      # Reference tokens (color, type, spacing) — Claude mirrors this
+  design-system.html      # Reference tokens (color, type, spacing) — the agent mirrors this
   YYYY-MM-DD-<slug>.html   # Generated artifacts
 ```
 
@@ -69,7 +69,7 @@ artifacts/
 ## Two-way Interaction
 
 When an artifact accepts input, it **must** include an export button so the
-user's edits return to Claude Code as paste-able text:
+user's edits return to the agent as paste-able text:
 
 | Artifact              | Required button                                  |
 |-----------------------|--------------------------------------------------|
